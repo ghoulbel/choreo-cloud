@@ -11,10 +11,10 @@ servers:
   - url: https://api.open-meteo.com
     description: Open-Meteo (public, keyless)
 paths:
-  /weather/current:
+  /v1/forecast:
     get:
       operationId: getCurrentWeather
-      summary: Current weather for a coordinate
+      summary: Current weather for a coordinate (proxy path = upstream path)
       parameters:
         - name: latitude
           in: query

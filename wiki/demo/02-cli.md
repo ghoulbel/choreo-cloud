@@ -1,6 +1,8 @@
 <!-- confluence-id: 1431404604 -->
 # 02 Wege A und B
 
+**Die zwei Wege liefern genau die zwei Use Cases aus Unterseite 01** – Weg A (Konsole) für Use Case 1 und 2, Weg B (eigenes Gateway mit `ap`) als zweiter Block für dieselben APIs.
+
 ## CLI richtig erzählen
 
 Das ist der Punkt, an dem die meisten Demos falsch erzählen. Es gibt **drei Ebenen**, und nur zwei haben eine CLI:

@@ -23,13 +23,15 @@ Die Demo steigert sich: **erst einfach, dann anspruchsvoll.** Beide APIs lesen *
 | | **Use Case 1 – einfach (Basis)** | **Use Case 2 – komplex (Advanced)** |
 |---|---|---|
 | **Wofür** | Ein Partner fragt Wetter-/Messwerte für St. Gallen ab – der klassische, abzusichernde Zugriff | Dieselbe Idee mit echtem Governance-Anspruch: mehrere Endpunkte, zwei Credential-Arten, verknüpfte Policies |
-| **Endpunkte** | **einer:** `GET /weather/current?lat=&lon=` → Open-Meteo | **mehrere:** `GET /connections?from=&to=`, `GET /stations?query=` → transport.opendata.ch, dazu `GET /connections-xml` als XML-Variante |
+| **Endpunkte** | **einer:** `GET /v1/forecast?latitude=&longitude=&current=` → Open-Meteo (Endpoint = `https://api.open-meteo.com`, Ressource = Pfad `/v1/forecast`) | **mehrere:** `GET /connections?from=&to=`, `GET /stations?query=` → transport.opendata.ch, dazu `GET /connections-xml` als XML-Variante |
 | **Absicherung** | **API Key** (`API-Key`) – ein Header, fertig | **OAuth2 / JWT** (`Authorization: Bearer`) über ThunderID, plus Subscription-Plan |
 | **Policies** | Basic Rate Limit (3/min) + `Set Headers` | **Kette:** Advanced Rate Limit (mehrdimensional) → Subscription Validation → `Set Headers` → **JSON/XML Mediator** (REST rein, XML raus) |
 | **Portal-View** | **intern** (Label-Filter) | **öffentlich** (zweite View, eigener URL) |
 | **Was es beweist** | Absichern (401 → 200), Limit (429), Deploy und Publish bis ins Portal | Policy-Reihenfolge, zwei Credential-Arten, Transformation, Views, AI-Hub (`llms.txt`, `apis.md`) |
 
 Beide Quellen sind **offen und schlüssellos**. Sie bringen echte Schweizer Daten ins Bild und machen die Transformation an einem realistisch verschachtelten Payload vorführbar. Der Nachteil: die Demo hängt am Internet und an einem fremden Dienst. Dafür gibt es zwei Vorkehrungen. Erstens ein Screenshot-Fallback, falls am Demotag gar nichts antwortet. Zweitens die **Dynamic Endpoint**-Policy: sie schickt die Aufrufe zur Laufzeit auf einen anderen, vorher definierten Upstream, statt auf den ausgefallenen. Details: Unterseite 01.
+
+**Wichtig für UC1:** Endpoint im Portal/Konsole ist nur `https://api.open-meteo.com` (kein Pfad, kein Query-String); die Ressource im Vertrag ist `/v1/forecast`. Ein eigener Proxy-Pfad wie `/weather/current` plus **Request Rewrite** (`ReplaceFullPath`) führte in der Praxis zu **404** – deshalb ohne Rewrite, Pfad = Upstream-Pfad. Und: Nach dem Anfügen von Policies (Rate Limit, Set Headers, API Key Auth) immer **Build and Deploy**, nicht nur `Save`.
 
 ## Die zwei Wege – beide werden gezeigt
 
