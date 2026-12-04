@@ -1,0 +1,67 @@
+openapi: 3.0.3
+info:
+  title: St. Gallen Weather
+  version: v1.0.0
+  license:
+    name: CC BY 4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+  description: Current weather for a coordinate, served from Open-Meteo.
+security: []
+servers:
+  - url: https://api.open-meteo.com
+    description: Open-Meteo (public, keyless)
+paths:
+  /weather/current:
+    get:
+      operationId: getCurrentWeather
+      summary: Current weather for a coordinate
+      parameters:
+        - name: latitude
+          in: query
+          description: WGS-84 latitude
+          required: true
+          schema:
+            type: number
+            example: 47.42
+        - name: longitude
+          in: query
+          description: WGS-84 longitude
+          required: true
+          schema:
+            type: number
+            example: 9.37
+        - name: current
+          in: query
+          description: Comma-separated current-weather variables
+          required: true
+          schema:
+            type: string
+            default: temperature_2m
+            example: temperature_2m,relative_humidity_2m,wind_speed_10m
+      responses:
+        '200':
+          description: Current weather
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  latitude:
+                    type: number
+                  longitude:
+                    type: number
+                  current_units:
+                    type: object
+                  current:
+                    type: object
+                    properties:
+                      time:
+                        type: string
+                      interval:
+                        type: integer
+                      temperature_2m:
+                        type: number
+                      relative_humidity_2m:
+                        type: number
+                      wind_speed_10m:
+                        type: number

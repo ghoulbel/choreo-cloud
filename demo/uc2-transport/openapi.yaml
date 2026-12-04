@@ -1,0 +1,106 @@
+openapi: 3.0.3
+info:
+  title: Swiss Transport API
+  version: v1.0.0
+  license:
+    name: CC BY 4.0
+    url: https://creativecommons.org/licenses/by/4.0/
+  description: Stations and connections, served from transport.opendata.ch.
+security: []
+servers:
+  - url: https://transport.opendata.ch
+    description: transport.opendata.ch (public, keyless)
+paths:
+  /v1/connections:
+    get:
+      operationId: getConnections
+      summary: Connections between two stations
+      parameters:
+        - name: from
+          in: query
+          description: Departure station
+          required: true
+          schema:
+            type: string
+            example: St. Gallen
+        - name: to
+          in: query
+          description: Arrival station
+          required: true
+          schema:
+            type: string
+            example: Zürich
+        - name: limit
+          in: query
+          description: Maximum number of connections to return
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 16
+            default: 4
+      responses:
+        '200':
+          description: List of connections
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  connections:
+                    type: array
+                    items:
+                      type: object
+  /v1/stations:
+    get:
+      operationId: getStations
+      summary: Stations matching a query
+      parameters:
+        - name: query
+          in: query
+          description: Station name (partial match)
+          required: true
+          schema:
+            type: string
+            example: St. Gallen
+      responses:
+        '200':
+          description: Matching stations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  stations:
+                    type: array
+                    items:
+                      type: object
+  /connections-xml:
+    get:
+      operationId: getConnectionsXml
+      summary: Same as /v1/connections, returned as XML
+      description: >
+        Backend URL is /v1/connections on transport.opendata.ch; the gateway
+        performs the JSON-to-XML conversion via the JSON/XML Mediator.
+        This path exists so the mediator has its own operation to attach to.
+      parameters:
+        - name: from
+          in: query
+          description: Departure station
+          required: true
+          schema:
+            type: string
+            example: St. Gallen
+        - name: to
+          in: query
+          description: Arrival station
+          required: true
+          schema:
+            type: string
+            example: Zürich
+      responses:
+        '200':
+          description: Connections as XML
+          content:
+            application/xml:
+              schema:
+                type: object
