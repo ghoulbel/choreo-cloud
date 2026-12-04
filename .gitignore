@@ -15,3 +15,16 @@ __pycache__/
 
 # Node
 node_modules/
+
+# Internal research and client material — not part of the demo
+/archive/
+/docs/
+/research/
+/tools/
+/plans/
+/export/
+CLIENT-BRIEF.md
+MASTERING-CHOREO-LABS.md
+/wiki/0[0-9]-*.md
+/wiki/1[0-2]-*.md
+!/wiki/13-demo-plan.md
