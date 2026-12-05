@@ -179,7 +179,7 @@ Dieser Block ist absichtlich ehrlich: er trennt, was **belegt** ist, von dem, wa
 - **Trockenlauf**: keine durchgehende, getimete Probe des kompletten Ablaufs (90-Minuten-Fenster inkl. Fallbacks).
 - **Stale Portal-Tile `St. Gallen Weather`** (alte UC1): per unterstütztem Weg nicht entfernbar; braucht Choreo-Support (oder Restore/Republish + Unpublish versuchen).
 - **Advanced Rate Limit / Set Headers** als optionale Demo-Beats nicht geübt.
-- **Self-hosted Gateway in Cloud read-only** (Registrierung): beschrieben, nicht getestet.
+- **Self-hosted Gateway in Cloud registriert** (EU, `integon`): *Active* verifiziert am 06.12.2026; Manifest mit 54 Policies gepusht; Push der Weg-B-RestApis vom Control Plane abgelehnt (fehlende `gateway.api-platform.wso2.com/project-id`-Annotation); Read-only-Sichtbarkeit ungetestet.
 - **Insights/Logs**: im MVP nicht vorhanden; Evidenz bleibt Repro-Requests – niemals Log-UI behaupten.
 
 ### Was es für den Abschluss braucht

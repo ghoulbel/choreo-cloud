@@ -202,7 +202,7 @@ Dieser Block trennt **belegt** von **offen** (in der Tradition von Unterseite 07
 - UC2-Testfolge: kein Credential 401 · nur Bearer 403 · Bearer + Subscription-Key 200 · ungültiger Key 403 · `/locations?query=` 200.
 - `/connections-xml`: `request-rewrite` (ReplaceFullPath → `/connections`) + `json-xml-mediator` (JSON→XML) – Antwort **200 `application/xml`**.
 - API Portal 1.0.0 installiert und gesund (`:9243/health` → ok); Sample und UC2 publiziert (API-bestätigt `PUBLISHED`).
-- Registration des Gateways in Cloud: **beschrieben, nicht getestet** (registrierte Gateways sind read-only in der Konsole).
+- Registration des Gateways in Cloud (EU): **getestet – Gateway steht auf *Active*** (06.12.2026); Artefakt-Push der UC1/UC2-RestApis vom Control Plane abgelehnt (fehlende `gateway.api-platform.wso2.com/project-id`-Annotation); Sichtbarkeit/Read-only in der Konsole nicht verifiziert; weiterhin keine Cloud-Logs.
 
 ### Offen / nicht bewiesen
 
@@ -212,7 +212,7 @@ Dieser Block trennt **belegt** von **offen** (in der Tradition von Unterseite 07
 - XML-Beat: XML-Payload nur bis ~12 KB gesehen; grosse Dokumente ungetestet.
 - Portal-View nicht browser-seitig Ende-zu-Ende abgenommen (API-Status bestätigt).
 - Keine getimete Trockenlauf-Session mit Checkliste aus Unterseite 06.
-- Registrierung in Cloud weiterhin ungetestet; bleibt optionale Story (read-only, kein Log-Zugriff).
+- Registrierung in Cloud: auf *Active* gebracht (06.12.2026, EU); die RestApis erscheinen nicht in der Konsole (Artefakt-Push abgelehnt, fehlende `gateway.api-platform.wso2.com/project-id`-Annotation); Sichtbarkeit ungetestet; bleibt optionale Story (kein Log-Zugriff).
 - Kein Update der Cloud-seitigen Confluence-Seiten bisher – UC1/UC2 gelten auf Weg A als dokumentierter Stand, Weg B ist hier dokumentiert.
 
 ### Was es für den Abschluss braucht

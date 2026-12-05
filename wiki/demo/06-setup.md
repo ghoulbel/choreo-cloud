@@ -60,7 +60,7 @@ Self-hosted Gateway + Docker Compose liefert eigene Observability. Dieser Demo-R
 - **UC1 als `RestApi`** (`/open-meteo/$version`, upstream `https://api.open-meteo.com/v1`): Policies `api-key-auth` (Header `API-Key`) + `basic-ratelimit` (3/Minute) → ohne Key **401**, mit Key **200**, vier schnelle Aufrufe **429**.
 - **Logging:** `[controller.logging]` / `[policy_engine.logging]` / `[router.access_logs] format = "json"` + `docker compose --profile logging up -d` → **OpenSearch Dashboards :5601**, Index `gateway-logs-2026.12.05` (~70 000 Docs), echte Zugriffszeilen mit `respCd` 401/200/429.
 - **Tracing:** verifiziert (05.12.2026): `[tracing]`-Block + `--profile tracing`; Jaeger zeigt `router` und `policy-engine`.
-- Wichtig: Die Registrierung des Gateways in Cloud (outbound WebSocket 443) macht die API **sichtbar** (read-only), liefert aber **keine** Logs in die Cloud-Konsole – Logs bleiben im eigenen Stack. Das ist die Hybrid-Story, kein Cloud-Feature.
+- Wichtig: Die Registrierung des Gateways in Cloud (outbound 443; EU: `api.eu.cloud.choreolabs.com/api-management/connect`) macht die API **sichtbar** (read-only), liefert aber **keine** Logs in die Cloud-Konsole – Logs bleiben im eigenen Stack. Das ist die Hybrid-Story, kein Cloud-Feature. **Stand 06.12.2026 (EU, getestet):** Das Gateway steht in der Konsole auf *Active* (Manifest mit 54 Policies gepusht), aber der Push der lokal angelegten RestApis schlug fehl – Fehler `a project is required as the gateway.api-platform.wso2.com/project-id metadata annotation`; der lokal angelegte Partner-Plan war dem Control Plane unbekannt (Subscription-Sync: 404). Die Konsolen-Sichtbarkeit der APIs ist damit **nicht verifiziert**.
 
 ### Beurteilung in einem Satz
 

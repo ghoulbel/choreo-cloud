@@ -41,19 +41,19 @@ Weg B wurde auf diesem Demo-Laptop mit Gateway `gateway/v1.2.0` tatsächlich auf
 | **Starten und prüfen** | `export ADMIN_USERNAME=admin; export ADMIN_PASSWORD='<einmalig angezeigt>'` → `docker compose up -d` → `curl http://localhost:9094/api/admin/v1/health` |
 | **`ap` CLI verbinden** | `ap gateway add --display-name demo --server http://localhost:9090 --auth basic` → `ap gateway use --display-name demo` → `ap gateway health` |
 | **API + Policies als YAML** | `ap gateway apply --file api.yaml` – API **und** Policies in einer Datei, `context: /pfad/$version`, `upstream.main.url`, `policies[]` |
-| **Optional: in Cloud registrieren** | API Gateways → *Add API Gateway* → **Self-hosted** → Registration Token kopieren → Gateway startet mit Token, verbindet **outbound über WebSocket 443** |
+| **Optional: in Cloud registrieren** | API Gateways → *Add API Gateway* → **Self-hosted** → Registration Token kopieren → Gateway startet mit Token, verbindet **outbound über WebSocket 443** (EU: `api.eu.cloud.choreolabs.com/api-management/connect` – getestet 06.12.2026, Gateway auf *Active*) |
 | **Optional: CI-Anbindung** | GitHub Action mit `ap gateway apply` je Datei, Secrets für Server und Admin-Credentials, `git revert` als Rollback |
 
 
 **Drei Fallen, die vorher geklärt sein müssen:**
 
-1. **Ohne Registrierung zeigt die Cloud-Konsole nichts.** `ap gateway apply` deployt auf das lokale Gateway; Cloud kennt es nicht. Erst nach der Registrierung erscheint die API als *gateway-discovered* – sichtbar und beobachtbar, aber **read-only** und weiterhin über `ap` verwaltet. Das ist genau der Moment, in dem im Publikum jemand fragt „warum sehe ich das nicht in der Konsole?".
+1. **Ohne Registrierung zeigt die Cloud-Konsole nichts.** `ap gateway apply` deployt auf das lokale Gateway; Cloud kennt es nicht. Erst nach der Registrierung erscheint die API als *gateway-discovered* – sichtbar und beobachtbar, aber **read-only** und weiterhin über `ap` verwaltet. Das ist genau der Moment, in dem im Publikum jemand fragt „warum sehe ich das nicht in der Konsole?". **Stand 06.12.2026 (EU, verifiziert):** Die Registrierung selbst funktioniert – das Gateway steht in der Konsole auf *Active*, Manifest mit 54 Policies gepusht –, aber die lokal angelegten RestApis wurden vom Control Plane abgelehnt (Fehler `a project is required as the gateway.api-platform.wso2.com/project-id metadata annotation`), und der lokal angelegte Partner-Plan war dem Control Plane unbekannt (Subscription-Sync: 404). Die *gateway-discovered*-Sichtbarkeit und Read-only sind damit **nicht verifiziert**; Logs liefert die Cloud weiterhin nicht.
 2. **Policy-`params` sind policy- und versionsabhängig.** Den `policies:`-Block vorher gegen die Policy-Hub-Seite der eingesetzten Gateway-Version prüfen und einmal trocken durchspielen.
-3. **Egress-Firewall.** Die Registrierung braucht ausgehendes WebSocket auf 443. In einem restriktiven Firmennetz vorher testen – sonst bleibt das Gateway auf *Inactive*.
+3. **Egress-Firewall.** Die Registrierung braucht ausgehendes WebSocket auf 443. In einem restriktiven Firmennetz vorher testen – sonst bleibt das Gateway auf *Inactive*. (Der Test vom 06.12.2026 gegen den EU-Endpunkt `api.eu.cloud.choreolabs.com/api-management/connect` lief sauber durch.)
 
 ### Was die Konsole sieht – und was nicht
 
-Sobald das Gateway **registriert und verbunden** ist, schiebt es jede API, die per `ap` entstanden ist, in die Control Plane. Das ist ein **Push, kein Poll**: über die bestehende ausgehende Verbindung, mit Backoff-Retries, und **bei jedem Reconnect werden alle Gateway-APIs erneut gepusht**. Was offline entstanden ist, erscheint also später. Der Sync ist standardmässig an (`deployment_sync_enabled = true`), und das Ergebnis steht pro API als *pending*, *success* oder *failed*.
+Sobald das Gateway **registriert und verbunden** ist, schiebt es jede API, die per `ap` entstanden ist, in die Control Plane. Das ist ein **Push, kein Poll**: über die bestehende ausgehende Verbindung, mit Backoff-Retries, und **bei jedem Reconnect werden alle Gateway-APIs erneut gepusht**. Was offline entstanden ist, erscheint also später. Der Sync ist standardmässig an (`deployment_sync_enabled = true`), und das Ergebnis steht pro API als *pending*, *success* oder *failed*. **Aber:** Der Push scheitert, wenn der API ein `gateway.api-platform.wso2.com/project-id`-Metadata fehlt – am 06.12.2026 genau so beobachtet (UC1- und UC2-RestApis abgelehnt; Manifest mit 54 Policies dagegen sauber gepusht).
 
 | Was das Gateway besitzt | Was die Konsole zeigt |
 |---|---|
@@ -82,8 +82,8 @@ Die drei Fallen sind keine Risiken, die man abwägt, sondern Bedingungen, die ma
 | 3 | `ap` erreicht den Controller | `ap gateway add --display-name demo --server http://localhost:9090 --auth basic` → `ap gateway use` → `ap gateway health` | health grün | falsche URL oder Admin-Credentials |
 | 4 | API per YAML | `ap gateway apply --file api.yaml` → `ap gateway api list` → Aufruf | API in der Liste, Antwort wie erwartet | `context`, `upstream.main.url` |
 | 5 | **Falle 2 – Policies** | dieselbe Datei mit vollem `policies:`-Block, **jede** Policy einmal auslösen | Wirkung sichtbar: 429, gesetzter Header, XML-Antwort | `params` passen nicht zur Policy-Version |
-| 6 | **Falle 1 – Registrierung** | API Gateways → *Add API Gateway* → **Self-hosted** → Token; Gateway mit Token starten | Gateway steht in der Konsole auf **Active** | Logs: `DP->CP artifact push failed` |
-| 7 | **Falle 1b – Sichtbarkeit** | eine API anlegen, die es in der Konsole **noch nicht** gibt | erscheint als *gateway-discovered*, read-only, **Test läuft** | `project-id`-Annotation fehlt, `metadata.name` doppelt |
+| 6 | **Falle 1 – Registrierung** | API Gateways → *Add API Gateway* → **Self-hosted** → Token; Gateway mit Token starten | Gateway steht in der Konsole auf **Active** (06.12.2026, EU: verifiziert) | Logs: `DP->CP artifact push failed` – z.B. fehlende `project-id`-Annotation (am 06.12.2026 beobachtet) |
+| 7 | **Falle 1b – Sichtbarkeit** | eine API anlegen, die es in der Konsole **noch nicht** gibt | erscheint als *gateway-discovered*, read-only, **Test läuft** – am 06.12.2026 **fehlgeschlagen**: Push abgelehnt (fehlende `project-id`-Annotation); Sichtbarkeit unverifiziert | `project-id`-Annotation fehlt, `metadata.name` doppelt |
 | 8 | Reconnect-Sync | `docker compose restart`, dann die API am Gateway ändern | Änderung erscheint nach dem Reconnect in der Konsole | Sync-Flag, Verbindung |
 
 **Wenn Test 1 scheitert,** ist Weg B nicht tot – aber die Cloud-Sichtbarkeit fällt weg. Dann ist die Story: lokales Gateway, `ap`, Test im Terminal; die Konsole zeigt nur Weg A. Diese Entscheidung fällt zu Beginn der Vorbereitung, nicht kurz vor der Demo: lieber ein ehrlicher, kleinerer CLI-Block als ein Gateway, das am Demotag auf *Inactive* steht.
