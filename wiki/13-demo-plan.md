@@ -23,7 +23,7 @@ Die Demo steigert sich: **erst einfach, dann anspruchsvoll.** Beide APIs lesen *
 | | **Use Case 1 – einfach (Basis)** | **Use Case 2 – komplex (Advanced)** |
 |---|---|---|
 | **Wofür** | Ein Partner fragt Wetter-/Messwerte für St. Gallen ab – der klassische, abzusichernde Zugriff | Dieselbe Idee mit echtem Governance-Anspruch: mehrere Endpunkte, zwei Credential-Arten, verknüpfte Policies |
-| **Endpunkte** | **einer:** `GET /v1/forecast?latitude=&longitude=&current=` → Open-Meteo (Endpoint = `https://api.open-meteo.com`, Ressource = Pfad `/v1/forecast`) | **mehrere:** `GET /connections?from=&to=`, `GET /stations?query=` → transport.opendata.ch, dazu `GET /connections-xml` als XML-Variante |
+| **Endpunkte** | **einer:** `GET /v1/forecast?latitude=&longitude=&current=` → Open-Meteo (Endpoint = `https://api.open-meteo.com`, Ressource = Pfad `/v1/forecast`) | **mehrere:** `GET /connections?from=&to=`, `GET /locations?query=` → transport.opendata.ch, dazu `GET /connections-xml` als XML-Variante |
 | **Absicherung** | **API Key** (`API-Key`) – ein Header, fertig | **OAuth2 / JWT** (`Authorization: Bearer`) über ThunderID, plus Subscription-Plan |
 | **Policies** | Basic Rate Limit (3/min) + `Set Headers` | **Kette:** Advanced Rate Limit (mehrdimensional) → Subscription Validation → `Set Headers` → **JSON/XML Mediator** (REST rein, XML raus) |
 | **Portal-View** | **intern** (Label-Filter) | **öffentlich** (zweite View, eigener URL) |

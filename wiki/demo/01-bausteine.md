@@ -15,7 +15,7 @@ Derselbe Datenraum, aber mit Governance-Tiefe: **drei Endpunkte, OAuth2 statt AP
 
 | Punkt | Festlegung |
 |---|---|
-| Endpunkte | `GET /connections?from=&to=` und `GET /stations?query=` auf **transport.opendata.ch**, dazu `GET /connections-xml` (XML-Ausgabe) |
+| Endpunkte | `GET /connections?from=&to=` und `GET /locations?query=` auf **transport.opendata.ch**, dazu `GET /connections-xml` (XML-Ausgabe) |
 | Absicherung | **JWT Auth** → `Authorization: Bearer <token>` (ThunderID, Client-Credentials-Grant) |
 | Zusätzlich | **Subscription-Plan** „Partner" + **Subscription Validation** → `Subscription-Key` |
 | Policies (Reihenfolge) | Advanced Rate Limit → Subscription Validation → Set Headers → **JSON/XML Mediator** |

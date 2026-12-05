@@ -7,7 +7,7 @@ OpenAPI descriptions for a hands-on demo of Choreo Cloud API Management.
 Both APIs proxy real, keyless public data sources. No mock backend, no credentials.
 
 - **Use case 1 (basic)** `demo/uc1-weather/openapi.yaml` — one endpoint, `GET /v1/forecast?latitude=&longitude=&current=`, backed by [Open-Meteo](https://open-meteo.com/) (endpoint `https://api.open-meteo.com`). Demonstrates: API-Key auth, rate limiting, publish to a portal.
-- **Use case 2 (advanced)** `demo/uc2-transport/openapi.yaml` — three endpoints, `GET /connections`, `GET /stations`, `GET /connections-xml`, backed by [transport.opendata.ch](https://transport.opendata.ch/) (real Swiss timetable data). Demonstrates: OAuth2/JWT, rate limits, portal views, JSON to XML transformation.
+- **Use case 2 (advanced)** `demo/uc2-transport/openapi.yaml` — three endpoints, `GET /connections`, `GET /locations`, `GET /connections-xml`, backed by [transport.opendata.ch](https://transport.opendata.ch/) (real Swiss timetable data). Demonstrates: OAuth2/JWT, rate limits, portal views, JSON to XML transformation.
 
 ## Weg B — self-hosted gateway
 

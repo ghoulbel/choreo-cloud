@@ -50,7 +50,7 @@ paths:
                     type: array
                     items:
                       type: object
-  /v1/stations:
+  /v1/locations:
     get:
       operationId: getStations
       summary: Stations matching a query

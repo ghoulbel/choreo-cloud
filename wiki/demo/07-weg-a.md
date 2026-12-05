@@ -77,7 +77,7 @@ curl -H "API-Key: <KEY>" \
 
 ### 1. Vertrag erstellen
 
-- **demo/uc2-transport/openapi.yaml** – OpenAPI 3.x mit den Pfaden `/v1/connections`, `/v1/stations`, `/connections-xml`
+- **demo/uc2-transport/openapi.yaml** – OpenAPI 3.x mit den Pfaden `/v1/connections`, `/v1/locations`, `/connections-xml`
 - `/connections-xml` ist kein echter Upstream-Pfad; der JSON/XML-Mediator wandelt Format, nicht Protokoll – für den XML-Beat braucht es zusätzlich **Request Rewrite** (`/connections-xml` → `/v1/connections`) und **JSON/XML Mediator** auf **Command level** (siehe unten)
 
 ### 2. API anlegen und Deploy
