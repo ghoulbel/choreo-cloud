@@ -148,6 +148,13 @@ docker compose up -d
 - UI: `https://localhost:9543/api-portal/default/views/default`
 - Health: `curl -k https://localhost:9243/health` → `{"status":"ok"}`
 
+**Warum ZIP und nicht direkt Images?** Beides existiert und ist nicht gegeneinander austauschbar:
+
+- Die **Runtime-Images liegen öffentlich auf GHCR** (`ghcr.io/wso2/api-platform/api-portal:1.0.0`, `platform-api:0.16.0`, `ai-workspace:1.0.0`, plus `postgres:16`) – Docker zieht sie beim `compose up`.
+- Das **ZIP ist nicht das Produkt**, sondern ein vorkonfiguriertes Compose-Setup: der `docker-compose.yaml` zeigt auf diese GHCR-Tags, `setup.sh` erzeugt das Self-Signed-TLS, hasht das Admin-Passwort und initialisiert die DB.
+- **Images = wie es läuft. ZIP = wie WSO2 das vorbereitet** – und der einzig von den Docs vorgesehene Quickstart-Pfad.
+- Für Production heisst dasselbe: dieselben Images auf einer VM oder in Kubernetes (Deployment-Guides der Docs), dazu echte Zertifikate und OIDC statt Basic Auth. Eine selbst gestrickte Compose-Datei gegen die GHCR-Tags funktioniert technisch, ist aber von den Docs nicht vorgesehen.
+
 ### 2. Publish (GitOps-Flow)
 
 ```sh
