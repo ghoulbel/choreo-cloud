@@ -13,9 +13,22 @@ Das ist der Punkt, an dem die meisten Demos falsch erzählen. Es gibt **drei Ebe
 | **Gateway, das wir selbst betreiben** | **`ap`** gegen den Gateway Controller (`:9090`) | `ap gateway apply --file api.yaml` legt API **und** Policies an, xDS-Push, **kein Neustart**, Rollback = `git revert` |
 | **Agent Control Plane** | **`amctl`**, inkl. `--client-id/--client-secret` | Build/Deploy/Rollback im CI möglich |
 
-**Entscheidung, die wir vorher treffen müssen:** Zeigen wir Weg A (GitHub App → Cloud baut und deployt automatisch, publizieren per Klick) oder Weg B (`ap` gegen ein eigenes Gateway, dafür vollständig deklarativ)? Beides ist legitim; **Weg B** ist die stärkere Automatisierungsstory, **Weg A** die stärkere Plattformstory. Nicht beides in einem Durchgang.
+**Entscheidung, die wir vorher treffen müssen:** Zeigen wir Weg A (GitHub App → Cloud baut und deployt automatisch, publizieren per Klick) oder Weg B (`ap` gegen ein eigenes Gateway, dafür vollständig deklarativ)? Beides ist legitim – **Weg B** ist die stärkere Automatisierungsstory, **Weg A** die stärkere Plattformstory. **Nach der Verifikation vom 05.12.2026 ist Weg B der Lead, Weg A der Vergleich** (der Kunde interessiert sich mehr für self-hosted). Nicht beides in einem Durchgang.
 
 Satz, der sitzen muss: *„Das Konsolen-UI ist die Control Plane, das Gateway ist die Laufzeit, und `ap` ist die Fernbedienung der Laufzeit."*
+
+### Verifiziert am 05.12.2026 (Weg B, UC1)
+
+Weg B wurde auf diesem Demo-Laptop mit Gateway `gateway/v1.2.0` tatsächlich aufgebaut und getestet – die Story ist keine Theorie:
+
+- Gateway `gateway/v1.2.0` entpackt, `./scripts/setup.sh` (AES-256-Key, Listener-Zertifikat, Admin-Credentials), beide Container Up, `ap gateway health` → **Gateway healthy**.
+- UC1 (Open-Meteo) als `RestApi` unter `/open-meteo/$version` angelegt, Policies `api-key-auth` (Header `API-Key`) und `basic-ratelimit` (3 Requests / 1 Minute), angewendet mit `ap gateway apply --file api.yaml` → deployed.
+- Aufruf ohne Key → **401**; mit Key → **200**; vier schnelle Aufrufe → **200 200 200 429**.
+- Logging aktiviert (`[controller/policy_engine.logging] format = "json"`, `[router.access_logs] format = "json"`), `docker compose --profile logging up -d` → **OpenSearch + Dashboards auf :5601**, Index `gateway-logs-2026.12.05`, Zugriffszeilen mit den echten `respCd`-Werten 401 / 200 / 429 sichtbar.
+- UC1 läuft gegen das echte `https://api.open-meteo.com/v1` (verifiziert: 200 mit echtem JSON).
+- Tracing (OpenTelemetry → Jaeger) ist **verifiziert (05.12.2026)**: `[tracing]`-Block in `configs/config.toml` (Endpoint `otel-collector:4317`), `docker compose --profile tracing up -d`, eingehendes W3C `traceparent` wird übernommen. Jaeger zeigt Services `router` und `policy-engine`; Spans u. a. `policy.request.api-key-auth`, `policy.request.basic-ratelimit`, `policy.request.wso2_apip_sys_analytics`. Dashboards :5601 für Logs, :16686 für Jaeger.
+
+**Einordnung:** Diese Logs gehören dem eigenen Stack – sie sind **kein** Cloud-Feature. Der korrekte Satz ist: *„Cloud-Konzept, eigene Infrastruktur: von aussen die Orchestrierung, nach innen die eigenen Daten.“*
 
 ### Was der CLI-Teil an Vorbereitung braucht
 

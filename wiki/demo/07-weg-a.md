@@ -158,8 +158,35 @@ Erwartet: **XML** statt JSON.
 - **API Keys** gibt es im Control Plane und im Portal; sie sind an die API gebunden, gelten für **alle API-Typen ausser GraphQL, MCP, SOAP und WebSub**.
 - **Subscription-Key** ist ungleich API-Key und ungleich JWT; der Konsument signiert nie selbst ein JWT.
 - **Subscription-Pläne** sind org-level; sie werden pro API beim Publish aktiviert.
-- **Logs gelten nur drei Tage** – Screenshots am Demotag sichern.
+- **Logs sind in diesem Tenant nicht zugesichert** – die reproduzierbaren Tests, Policies und der Status Active sind der Nachweis.
 - **Trial-Tenant**: ein Environment, kein Rollback, keine Promotion. Bei unerwartetem Verhalten immer zuerst **Build and Deploy** prüfen.
+
+## Backlog und offener Stand (Stand 05.12.2026)
+
+Dieser Block ist absichtlich ehrlich: er trennt, was **belegt** ist, von dem, was **noch fehlt**. Weg A läuft nicht einfach vergessen aus – er bleibt in der Demo-Geschichte neben Weg B.
+
+### Verifiziert (echte Läufe gegen den Trial-Tenant)
+
+- UC1: Anlegen → Deploy → Publish → Portal; API-Key; Basic Rate Limit 3/min; ohne Key 401, mit Key 200, vierter Request 429.
+- UC2: JWT via ThunderID (client_credentials): ohne Bearer 401, mit Bearer 200; Subscription Plan `Partner` (60 req/min, org-level) angelegt; Subscription Validation: ohne Key 401, Bearer ohne Subscription-Key 403, mit beidem 200.
+- `/connections-xml`: Request Rewrite `/connections-xml` → `/v1/connections` + JSON/XML Mediator (`upstreamPayloadFormat: json`, `downsteamPayloadFormat: xml`) – Antwort ist XML.
+- Portal `demo-portal` existiert; UC1/UC2-Tiles (`St. Gallen Weather02`, `Swiss Transport API`); Publish mit Plan-Aktivierung funktioniert.
+- **Save changes ≠ Deploy**; Policy-Änderungen erst nach **Build and Deploy** wirksam (Request Rewrite war sonst nicht aktiv).
+
+### Offen / nicht bewiesen (Backlog, kein Anspruch auf Vollständigkeit)
+
+- **GitHub → Choreo CI/CD (Build and Deploy on Commit)**: bislang nur vorbereitet (OpenAPI-Dateien im Repo), nicht gegen den Tenant durchgespielt. Offen: Komponente mit Repo verbinden, ein leerer Commit → Build läuft → Portal zeigt aktualisierte Version.
+- **Trockenlauf**: keine durchgehende, getimete Probe des kompletten Ablaufs (90-Minuten-Fenster inkl. Fallbacks).
+- **Stale Portal-Tile `St. Gallen Weather`** (alte UC1): per unterstütztem Weg nicht entfernbar; braucht Choreo-Support (oder Restore/Republish + Unpublish versuchen).
+- **Advanced Rate Limit / Set Headers** als optionale Demo-Beats nicht geübt.
+- **Self-hosted Gateway in Cloud read-only** (Registrierung): beschrieben, nicht getestet.
+- **Insights/Logs**: im MVP nicht vorhanden; Evidenz bleibt Repro-Requests – niemals Log-UI behaupten.
+
+### Was es für den Abschluss braucht
+
+1. Einmaliger Durchlauf **GitHub → Choreo** (leerer Commit) als Beweis des CI/CD-Pfads.
+2. Eine Trockenlauf-Session mit der Checkliste aus Unterseite 06.
+3. Support-Ticket / Antwort zur stale Portal-Tile.
 
 ---
 
