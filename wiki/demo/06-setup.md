@@ -64,7 +64,7 @@ Self-hosted Gateway + Docker Compose liefert eigene Observability. Dieser Demo-R
 
 ### Beurteilung in einem Satz
 
-Weg B ist kein „etwas mehr Arbeit“, sondern ein eigener Block – aber er ist inzwischen **verifiziert**: Gateway + `ap` + UC1 + OpenSearch-Logs stehen. Er schliesst die Monitoring-Lücke ehrlich (eigene Pipeline, eigene Logs) und ist der Teil, der diesen Kunden beeindrucken dürfte, weil er self-hosted denkt. UC2 (JWT/Subscription/XML) bleibt bei Weg A, weil das Cloud-Control-Plane-Funktionen sind. Für die Bühne einplanen: Docker und einmal pro Tag Trockenlauf.
+Weg B ist kein „etwas mehr Arbeit“, sondern ein eigener Block – und er ist inzwischen **verifiziert**: Gateway + `ap` + UC1 + UC2 (JWT/Subscription/XML, 401 → 403 → 200, XML-Beat mit `request-rewrite` + `json-xml-mediator`) + OpenSearch-Logs stehen, inklusive API Portal 1.0.0 (Stand 05.12.2026). Er schliesst die Monitoring-Lücke ehrlich (eigene Pipeline, eigene Logs) und ist der Teil, der diesen Kunden beeindrucken dürfte, weil er self-hosted denkt. Für die Bühne einplanen: Docker und einmal pro Tag Trockenlauf.
 
 ---
 

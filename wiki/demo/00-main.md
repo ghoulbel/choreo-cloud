@@ -1,7 +1,7 @@
 <!-- confluence-id: 1431306294 -->
 # Choreo Cloud - Demo
 
-<ac:structured-macro ac:name="info"><ac:rich-text-body><p><strong>Vorbereitungsplan, nicht Drehbuch.</strong> Dieses Dokument beantwortet eine einzige Frage: <em>Was müssen wir können, bauen und bereitstellen, damit die Demo steht?</em> Die Details liegen in sieben Unterseiten – hier steht nur, was wir zeigen, was noch entschieden werden muss und in welchem Schritt was kommt.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="info"><ac:rich-text-body><p><strong>Vorbereitungsplan, nicht Drehbuch.</strong> Dieses Dokument beantwortet eine einzige Frage: <em>Was müssen wir können, bauen und bereitstellen, damit die Demo steht?</em> Die Details liegen in acht Unterseiten – hier steht nur, was wir zeigen, was noch entschieden werden muss und in welchem Schritt was kommt.</p></ac:rich-text-body></ac:structured-macro>
 
 ## Ziel und Scope
 
@@ -65,6 +65,7 @@ In der Demo ist **Weg B der Lead** (self-hosted, `ap` CLI, OpenSearch-Logs – g
 - <ac:link><ri:page ri:content-title="05 AI Gateway als Option" /><ac:plain-text-link-body><![CDATA[05 · AI Gateway als Option]]></ac:plain-text-link-body></ac:link> – wo er sitzt, was er kann, was wir nicht versprechen
 - <ac:link><ri:page ri:content-title="06 Setup, Checkliste, Grenzen" /><ac:plain-text-link-body><![CDATA[06 · Setup, Checkliste, Grenzen]]></ac:plain-text-link-body></ac:link> – Abnahmetests, Checkliste (in Reihenfolge) und die Grenzen
 - <ac:link><ri:page ri:content-title="07 Weg A – Schritt für Schritt" /><ac:plain-text-link-body><![CDATA[07 · Weg A – Schritt für Schritt]]></ac:plain-text-link-body></ac:link> – konkrete Klickpfade für UC1 und UC2, so wie wir sie gebaut haben
+- <ac:link><ri:page ri:content-title="08 Weg B – Schritt für Schritt" /><ac:plain-text-link-body><![CDATA[08 · Weg B – Schritt für Schritt]]></ac:plain-text-link-body></ac:link> – lokales Gateway mit `ap` CLI, UC1/UC2 verifiziert, OpenSearch/Jaeger, API Portal
 
 ## Festgelegt und offen
 
