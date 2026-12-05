@@ -1,0 +1,26 @@
+apiVersion: gateway.api-platform.wso2.com/v1
+kind: RestApi
+metadata:
+  name: open-meteo-api-v1.0
+spec:
+  displayName: Open-Meteo-Weather-API
+  version: v1.0
+  context: /open-meteo/$version
+  upstream:
+    main:
+      url: https://api.open-meteo.com/v1
+  policies:
+    - name: api-key-auth
+      version: v1
+      params:
+        key: API-Key
+        in: header
+    - name: basic-ratelimit
+      version: v1
+      params:
+        limits:
+          - requests: 3
+            duration: "1m"
+  operations:
+    - method: GET
+      path: /forecast

@@ -1,0 +1,11 @@
+apiVersion: gateway.api-platform.wso2.com/v1
+kind: ApiKey
+metadata:
+  name: demo-openmeteo-key
+spec:
+  parentRef:
+    kind: RestApi
+    name: open-meteo-api-v1.0
+  expiresIn:
+    duration: 30
+    unit: days
