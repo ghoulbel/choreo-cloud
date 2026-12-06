@@ -1,3 +1,4 @@
+<!-- confluence-id: 1437007882 -->
 # 09 Weg 3 – Hybrid
 
 Weg 3 ist die Variante, die wir am 06.12.2026 aufgebaut haben: **Control Plane in der Choreo Cloud (Integon), Gateway self-hosted** auf dem Demo-Rechner. Weg A ist die vollständig verwaltete Konsolen-Variante, Weg B das vollständig selbst betriebene Gateway – hier bleiben die Firewall und die Runtime bei uns, während die Cloud die Steuerung übernimmt.
