@@ -20,6 +20,32 @@ Die Unterseite 02 erklärt *was* Weg A und Weg B sind. Diese Seite zeigt *wie* W
 - **Router-Ports:** `:8380` / `:8381`
 - Gateway-Laufzeitzustand (RestApis via `ap` angewendet, Portal-Stand, Zertifikate, `.sub-token`, `transport-private.pem`) liegt auf dem Demo-Rechner unter `~/Documents/choreo-weg-b/uc2/` – **nicht** im Repo. Die credential-freien Artefakte sind im Repo unter `weg-b/uc2/` committed (`uc2-api.yaml`, `uc2-api-xml.yaml`, `uc2-setup.sh`, `uc2-jwt.py`, `subscription-plan.yaml`).
 
+### Container-Übersicht
+
+Die Weg-B-Demo besteht aus zwei Compose-Stacks (Gateway und API Portal) plus einem optionalen Kubernetes-Pfad. Die Profil-Zeilen (tracing / logging / metrics) steuern, welche Zusatzdienste laufen.
+
+**Gateway** (`wso2apip-api-gateway-1.2.0/docker-compose.yaml`):
+
+| Dienst (Profil) | Image | Zweck |
+|---|---|---|
+| `gateway-controller` | `ghcr.io/wso2/api-platform/gateway-controller:1.2.0` | nimmt die `ap`-CRs entgegen, löst den gewünschten Zustand auf und pusht ihn via xDS an die Runtime (`:9090`) |
+| `gateway-runtime` | `ghcr.io/wso2/api-platform/gateway-runtime:1.2.0` | eigentliche Proxy-Schicht (`:8080/:8081/:8443`); erzwingt `api-key-auth`, `basic-ratelimit`, `jwt-auth`, CORS und optionale Header |
+| `otel-collector` (tracing) | `otel/opentelemetry-collector:0.112.0` | nimmt OTLP-Traces der Runtime entgegen, leitet sie an Jaeger weiter |
+| `jaeger` (tracing) | `jaegertracing/all-in-one:1.76.0` | Span-Ansicht und API für die Policy-Kette (`:16686`, z. B. `api-key-auth`) |
+| `opensearch` (logging) | `opensearchproject/opensearch:3.4.0` | speichert die Access-Log-Dokumente (Index `gateway-logs-YYYY.MM.DD`) |
+| `opensearch-dashboards` (logging) | `opensearchproject/opensearch-dashboards:3.4.0` | UI für die Logs, Data View `gateway-logs-*` (`:5601`) |
+| `fluent-bit` (logging) | `fluent/fluent-bit:4.2.1` | liest die Docker-Container-Logs und schreibt sie nach OpenSearch |
+| `prometheus` / `grafana` (metrics) | `prom/prometheus:v3.3.1` / `grafana/grafana:latest` | Metrics-Profil; für die Demo nicht aktiviert (kein Pull/Start) |
+
+**API Portal** (`api-portal/wso2apip-api-portal-1.0.0/docker-compose.yaml`):
+
+| Dienst | Image | Zweck |
+|---|---|---|
+| `platform-api` | `ghcr.io/wso2/api-platform/platform-api:0.16.0` | Backend des Portals; hält die API-Definitionen (`:9243`) |
+| `api-portal` | `ghcr.io/wso2/api-platform/api-portal:1.0.0` | das Portal, das die Konsumenten sehen (UI `:9543`, GitOps-Source aus dem UC2-Portal-Verzeichnis) |
+
+Der k3d-Pfad (`k3d-demo-server-0`, `k3d-demo-serverlb`, `:8082/:8444`) ist die Kubernetes-Alternative zum Docker-Compose-Lauf, nicht Teil des Docker-Demos. Im Demo-Scope aktiv: controller, runtime, tracing (jaeger, otel-collector), logging (opensearch, opensearch-dashboards, fluent-bit) sowie der API Portal. Metrics (prometheus, grafana) bleibt deaktiviert.
+
 ## Download und Installation
 
 Beide kommen aus den GitHub-Releases von `wso2/api-platform` — nichts davon liegt im Demo-Repo.
