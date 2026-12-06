@@ -40,7 +40,7 @@ Alle Schritte wurden in der **API Management Console** gemacht, nicht im regulä
 ### 2. Deploy und erster Test
 
 - **Deploy** → **Build and Deploy** (nicht nur Deploy)
-- Test ohne Auth → erwartet **401** (noch keine Policy, dann 200? Nein: erst nach attach der API Key Auth – siehe Schritt 3)
+- Test ohne Auth → erwartet **200** (es ist noch keine Policy angehängt; **401** erst nach Anheften der API Key Auth – siehe Schritt 3)
 
 ### 3. API Key Auth anheften
 
