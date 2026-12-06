@@ -66,6 +66,7 @@ In der Demo ist **Weg B der Lead** (self-hosted, `ap` CLI, OpenSearch-Logs – g
 - <ac:link><ri:page ri:content-title="06 Setup, Checkliste, Grenzen" /><ac:plain-text-link-body><![CDATA[06 · Setup, Checkliste, Grenzen]]></ac:plain-text-link-body></ac:link> – Abnahmetests, Checkliste (in Reihenfolge) und die Grenzen
 - <ac:link><ri:page ri:content-title="07 Weg A – Schritt für Schritt" /><ac:plain-text-link-body><![CDATA[07 · Weg A – Schritt für Schritt]]></ac:plain-text-link-body></ac:link> – konkrete Klickpfade für UC1 und UC2, so wie wir sie gebaut haben
 - <ac:link><ri:page ri:content-title="08 Weg B – Schritt für Schritt" /><ac:plain-text-link-body><![CDATA[08 · Weg B – Schritt für Schritt]]></ac:plain-text-link-body></ac:link> – lokales Gateway mit `ap` CLI, UC1/UC2 verifiziert, OpenSearch/Jaeger, API Portal
+- <ac:link><ri:page ri:content-title="09 Weg 3 – Hybrid" /><ac:plain-text-link-body><![CDATA[09 · Weg 3 – Hybrid]]></ac:plain-text-link-body></ac:link> – Cloud Control Plane + self-hosted Gateway (2026-12-06): gateway-discovered APIs, Custom Policy, 429-Nachweis
 
 ## Festgelegt und offen
 
