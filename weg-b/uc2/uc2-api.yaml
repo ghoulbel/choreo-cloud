@@ -1,0 +1,50 @@
+apiVersion: gateway.api-platform.wso2.com/v1
+kind: RestApi
+metadata:
+  name: swiss-transport-api-v1.0
+spec:
+  displayName: Swiss-Transport-API
+  version: v1.0
+  context: /transports/$version
+  upstream:
+    main:
+      url: https://transport.opendata.ch/v1
+  policies:
+    - name: jwt-auth
+      version: v1
+      params:
+        issuers:
+          - DemoIssuer
+    - name: subscription-validation
+      version: v1
+      params:
+        subscriptionKeyHeader: Subscription-Key
+    - name: set-headers
+      version: v1
+      params:
+        response:
+          headers:
+            - name: X-Gateway
+              value: wso2-api-platform
+            - name: X-Demo
+              value: choreo
+    - name: cors
+      version: v1
+      params:
+        allowedOrigins:
+          - "*"
+        allowedMethods:
+          - GET
+          - OPTIONS
+        allowedHeaders:
+          - Authorization
+          - Subscription-Key
+  operations:
+    - method: GET
+      path: /connections
+    - method: GET
+      path: /locations
+    - method: OPTIONS
+      path: /connections
+    - method: OPTIONS
+      path: /locations

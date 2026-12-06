@@ -18,7 +18,7 @@ Die Unterseite 02 erklärt *was* Weg A und Weg B sind. Diese Seite zeigt *wie* W
 - **Gateway-Distribution:** `gateway/v1.2.0` (`wso2apip-api-gateway-1.2.0`)
 - **Controller-Port:** `:9090`
 - **Router-Ports:** `:8380` / `:8381`
-- Artifacts (`uc2-api.yaml`, `subscription-plan.yaml`, …) liegen im Demo-Verzeichnis `~/Documents/choreo-weg-b/`, nicht im Demo-Repo.
+- Gateway-Laufzeitzustand (RestApis via `ap` angewendet, Portal-Stand, Zertifikate, `.sub-token`, `transport-private.pem`) liegt auf dem Demo-Rechner unter `~/Documents/choreo-weg-b/uc2/` – **nicht** im Repo. Die credential-freien Artefakte sind im Repo unter `weg-b/uc2/` committed (`uc2-api.yaml`, `uc2-api-xml.yaml`, `uc2-setup.sh`, `uc2-jwt.py`, `subscription-plan.yaml`).
 
 ## Download und Installation
 

@@ -1,0 +1,10 @@
+apiVersion: gateway.api-platform.wso2.com/v1
+kind: SubscriptionPlan
+metadata:
+  name: partner-60-per-min
+spec:
+  planName: Partner
+  status: ACTIVE
+  stopOnQuotaReach: true
+  throttleLimitCount: 60
+  throttleLimitUnit: Min

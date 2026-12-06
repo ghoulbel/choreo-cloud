@@ -16,7 +16,31 @@ uc1/api.yaml            RestApi CR: api-key-auth + basic-ratelimit (3/min)
 uc1/api-key.yaml        ApiKey CR (first key printed once — store it safely)
 uc1/test.sh             401 / 200 / 429 evidence storm
 k8s/gateway-k8s.yaml    Kubernetes manifest (see below)
+uc2/                    UC2 artifacts (see below)
 ```
+
+## UC2 – advanced (verified 2026-12-05/06)
+
+Artifacts in `uc2/` (this directory, credential-free):
+
+- `uc2-api.yaml` / `uc2-api-xml.yaml` – RestApi CRs: `jwt-auth` via DemoIssuer keyManager, `/connections` + `/locations`; XML variant adds request-rewrite `/connections-xml` → `/connections` + JSON→XML mediator
+- `uc2-setup.sh` – keygen + `ap gateway apply`
+- `uc2-jwt.py` – RS256 demo JWT via openssl
+- `subscription-plan.yaml` – `Partner`, 60/Min, `stopOnQuotaReach: true`
+
+Verification (2026-12-06, ROG gateway, real backend `transport.opendata.ch`):
+
+- no token → **401**; RS256 JWT → **200**
+- 60× 200, then **HTTP 429** at Partner 60/min
+- Verified on the self-hosted gateway incl. 429 – no Cloud involvement.
+
+**NOT in this repo by design** (secrets/local state): `.sub-token`, `.jwt`,
+`uc2-api` Subscription manifest with embedded token (`subscription.yaml`),
+`transport-private.pem` / `transport-public.pem`, `uc2-api.yaml.bak-*`.
+The local demo dir is `~/Documents/choreo-weg-b/uc2/` on the demo machine.
+
+Gateway-registered RestApis (externalRefId, plan UUID, JWKS/config.toml
+keymanager) are machine-local; see Confluence page 08 for step-by-step.
 
 **No credentials in this repo.** Gateway admin password, AES-256 key and the
 already-created API key stay machine-local (`.admin.env`, `.api-key.env`,

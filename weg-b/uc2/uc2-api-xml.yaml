@@ -1,0 +1,40 @@
+apiVersion: gateway.api-platform.wso2.com/v1
+kind: RestApi
+metadata:
+  name: swiss-transport-api-v1.0
+spec:
+  displayName: Swiss-Transport-API
+  version: v1.0
+  context: /transports/$version
+  upstream:
+    main:
+      url: https://transport.opendata.ch/v1
+  policies:
+    - name: jwt-auth
+      version: v1
+      params:
+        issuers:
+          - DemoIssuer
+    - name: subscription-validation
+      version: v1
+      params:
+        subscriptionKeyHeader: Subscription-Key
+  operations:
+    - method: GET
+      path: /connections
+    - method: GET
+      path: /locations
+    - method: GET
+      path: /connections-xml
+      policies:
+        - name: request-rewrite
+          version: v1
+          params:
+            pathRewrite:
+              type: ReplaceFullPath
+              replaceFullPath: /connections
+        - name: json-xml-mediator
+          version: v1
+          params:
+            upstreamPayloadFormat: json
+            downsteamPayloadFormat: xml
