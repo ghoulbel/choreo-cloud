@@ -6,7 +6,7 @@
 ### Use Case 1 – einfach (Basis)
 
 - **Zeigen:** Projekt → *Create API* → *Start with a contract* → OpenAPI-URL oder Upload → Kontext-URL → API-Key-Policy → *Build and deploy* → Test: ohne Key **401**, mit Key **200**.
-- **Vorbereiten:** eine eigene OpenAPI-3.x-Datei (Swagger 2.x wird abgelehnt) mit **einem** GET auf `/v1/forecast?latitude=47.42&longitude=9.37&current=temperature_2m` (Endpoint = `https://api.open-meteo.com`), ein Projekt im Tenant. **Kein eigener Proxy-Pfad und kein Request Rewrite** – `/weather/current` + `ReplaceFullPath` → `/v1/forecast` führte zu 404; Pfad und Upstream sind identisch. Kein Backend, kein Schlüssel, kein Hosting.
+- **Vorbereiten:** eine eigene OpenAPI-3.x-Datei (Swagger 2.x wird abgelehnt) mit **einem** GET auf `/v1/forecast?latitude=47.42&longitude=9.37&current=temperature_2m` (Endpoint = `https://api.open-meteo.com`), ein Projekt im Tenant. Ein eigener Proxy-Pfad mit **Request Rewrite** ist möglich – `/weather/current` + `ReplaceFullPath` → `/v1/forecast` funktioniert; Pfad und Upstream müssen nicht identisch sein. Kein Backend, kein Schlüssel, kein Hosting.
 - **Falle:** „Save changes" ändert nur die Control Plane. Ohne **Build and Deploy** bleibt die API unverändert – und ein bestehender Build behält die alten Policies.
 
 ### Use Case 2 – komplex (Advanced)

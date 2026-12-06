@@ -31,7 +31,7 @@ Die Demo steigert sich: **erst einfach, dann anspruchsvoll.** Beide APIs lesen *
 
 Beide Quellen sind **offen und schlüssellos**. Sie bringen echte Schweizer Daten ins Bild und machen die Transformation an einem realistisch verschachtelten Payload vorführbar. Der Nachteil: die Demo hängt am Internet und an einem fremden Dienst. Dafür gibt es zwei Vorkehrungen. Erstens ein Screenshot-Fallback, falls am Demotag gar nichts antwortet. Zweitens die **Dynamic Endpoint**-Policy: sie schickt die Aufrufe zur Laufzeit auf einen anderen, vorher definierten Upstream, statt auf den ausgefallenen. Details: Unterseite 01.
 
-**Wichtig für UC1:** Endpoint im Portal/Konsole ist nur `https://api.open-meteo.com` (kein Pfad, kein Query-String); die Ressource im Vertrag ist `/v1/forecast`. Ein eigener Proxy-Pfad wie `/weather/current` plus **Request Rewrite** (`ReplaceFullPath`) führte in der Praxis zu **404** – deshalb ohne Rewrite, Pfad = Upstream-Pfad. Und: Nach dem Anfügen von Policies (Rate Limit, Set Headers, API Key Auth) immer **Build and Deploy**, nicht nur `Save`.
+**Wichtig für UC1:** Endpoint im Portal/Konsole ist nur `https://api.open-meteo.com` (kein Pfad, kein Query-String). Ein eigener Proxy-Pfad wie `/weather/current` plus **Request Rewrite** (`ReplaceFullPath: /v1/forecast`) funktioniert – der Vertrag muss den Upstream-Pfad nicht spiegeln. Und: Nach dem Anfügen von Policies (Rate Limit, Set Headers, API Key Auth) immer **Build and Deploy**, nicht nur `Save`.
 
 ## Die zwei Wege – beide werden gezeigt
 

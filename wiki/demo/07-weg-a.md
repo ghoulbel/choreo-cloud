@@ -35,7 +35,7 @@ Alle Schritte wurden in der **API Management Console** gemacht, nicht im regulä
 - **Endpoint** exakt: `https://api.open-meteo.com` — **kein Pfad, kein Query-String**
 - Name: z. B. `st-gallen-weather`
 
-**Wichtig:** Die Ressource im Vertrag muss der Upstream-Pfad sein (`/v1/forecast`), nicht ein eigener Proxy-Pfad. Ein eigener Proxy-Pfad (`/weather/current`) plus Request Rewrite (`ReplaceFullPath: /v1/forecast`) führte in der Praxis zu 404 – der Vertrag muss den Upstream spiegeln.
+**Wichtig:** Ein eigener Proxy-Pfad (z. B. `/weather/current`) plus Request Rewrite (`ReplaceFullPath: /v1/forecast`) funktioniert; der Vertrag muss den Upstream-Pfad nicht spiegeln – der Rewrite bildet den Proxy-Pfad auf den Upstream-Pfad ab.
 
 ### 2. Deploy und erster Test
 
