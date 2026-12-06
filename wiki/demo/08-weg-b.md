@@ -176,6 +176,7 @@ Das Portal baut danach die View aus den YAML-Files neu (Rebuild ca. 30–90 s). 
 - Portal-API bestätigt beide APIs `PUBLISHED` (`GET /api-portal/api/v0.9/apis`, count 2; am 07.12.2026 wieder auf count 1 zurückgeführt)
 - Das Manifest-Endpunkt `transport.opendata.ch` ist für den Demo-Aufbau auf den internen Router-Pfad gesetzt – ausserhalb dieses Demo-Setups ist das Katalogeintrag, keine öffentliche URL
 - **Hinweis (ehrlich):** die Tile-Anzeige im Browser wurde nicht abschliessend verifiziert; bestätigt ist der API-Status. Das Sample wurde am 07.12.2026 per REST-`DELETE` aus dem Katalog entfernt (count 1, nur noch `transport-api-v1.0`)
+- **Manifest ergänzt (07.12.2026):** die Beschreibung trägt jetzt die Auth-Zeile (RS256 JWT, iss DemoIssuer + Subscription-Key, Partner-Plan 60/min) – metadata-only-`PUT`, HTTP 200
 
 ## Wichtige Lektionen aus UC1 und UC2
 
@@ -190,7 +191,7 @@ Das Portal baut danach die View aus den YAML-Files neu (Rebuild ca. 30–90 s). 
 - **Das Portal ist GitOps, nicht Konsole.** Publish = YAML in den Katalog + Rebuild; es gibt keinen „Publish“-Button für 1.0.0.
 - **Am Demotag vorbereiten:** `docker compose ps`, `ap gateway health`, Port `:5601` offen, Sample-XMLs bereit.
 
-## Backlog und offener Stand (Stand 05.12.2026)
+## Backlog und offener Stand (Stand 07.12.2026)
 
 Dieser Block trennt **belegt** von **offen** (in der Tradition von Unterseite 07).
 
@@ -203,7 +204,7 @@ Dieser Block trennt **belegt** von **offen** (in der Tradition von Unterseite 07
 - UC2-Testfolge: kein Credential 401 · nur Bearer 403 · Bearer + Subscription-Key 200 · ungültiger Key 403 · `/locations?query=` 200.
 - `/connections-xml`: `request-rewrite` (ReplaceFullPath → `/connections`) + `json-xml-mediator` (JSON→XML) – Antwort **200 `application/xml`**.
 - API Portal 1.0.0 installiert und gesund (`:9243/health` → ok); UC2 publiziert (API-bestätigt `PUBLISHED`); Sample entfernt (07.12.2026, count 1)
-- Registration des Gateways in Cloud (EU): **getestet – Gateway steht auf *Active*** (06.12.2026); Artefakt-Push der UC1/UC2-RestApis vom Control Plane abgelehnt (fehlende `gateway.api-platform.wso2.com/project-id`-Annotation); Sichtbarkeit/Read-only in der Konsole nicht verifiziert; weiterhin keine Cloud-Logs.
+- Registration des Gateways in Cloud (EU): am 06.12.2026 getestet – Gateway stand auf *Active* (06.12.2026); Artefakt-Push der UC1/UC2-RestApis vom Control Plane abgelehnt (fehlende `gateway.api-platform.wso2.com/project-id`-Annotation); Sichtbarkeit/Read-only in der Konsole nicht verifiziert; weiterhin keine Cloud-Logs. Am 07.12.2026 wieder **getrennt**: Kontrollplane-Einträge im Gateway-Setup entfernt, Gateway danach sauber gesund, Konsole zeigt keine Gateways mehr, Registrierungs-Token gelöscht. Weg B läuft seither eigenständig.
 
 ### Offen / nicht bewiesen
 
@@ -213,7 +214,7 @@ Dieser Block trennt **belegt** von **offen** (in der Tradition von Unterseite 07
 - XML-Beat: XML-Payload nur bis ~12 KB gesehen; grosse Dokumente ungetestet.
 - Portal-View nicht browser-seitig Ende-zu-Ende abgenommen (API-Status bestätigt).
 - Keine getimete Trockenlauf-Session mit Checkliste aus Unterseite 06.
-- Registrierung in Cloud: auf *Active* gebracht (06.12.2026, EU); die RestApis erscheinen nicht in der Konsole (Artefakt-Push abgelehnt, fehlende `gateway.api-platform.wso2.com/project-id`-Annotation); Sichtbarkeit ungetestet; bleibt optionale Story (kein Log-Zugriff).
+- Registrierung in Cloud: am 07.12.2026 abgeschlossen getrennt (beidseitig) – kein Artefakt-Push, keine Konsolen-Sichtbarkeit, keine Cloud-Logs. Weg B steht für sich allein.
 - Kein Update der Cloud-seitigen Confluence-Seiten bisher – UC1/UC2 gelten auf Weg A als dokumentierter Stand, Weg B ist hier dokumentiert.
 
 ### Was es für den Abschluss braucht
