@@ -379,6 +379,61 @@ Angewendet mit `ap gateway apply --file uc2-api-xml.yaml` (Exit 0, „RestApi up
 
 Nach dem `apply` zeigt die Route für wenige Sekunden 404, bis der Router re-synct – danach greifen die Policies wie erwartet.
 
+### 6. Runbook – API ist deployed: was jetzt, und wie testen
+
+**Zustand kurz prüfen (Demo-Rechner):**
+
+```sh
+docker compose -f ~/Documents/choreo-weg-b/wso2apip-api-gateway-1.2.0/docker-compose.yaml ps
+ap gateway health                   # healthy
+ap gateway rest-api list            # swiss-transport-api-v1.0 · deployed
+ap gateway subscription list        # STATUS ACTIVE
+ap gateway subscription-plan list   # Partner · 60/Min · ACTIVE
+```
+
+**Test-Variablen setzen (JWT live, 1 h gültig; Token-Datei lokal, chmod 600 – nie in Logs/Chat):**
+
+```sh
+JWT=$(python3 ~/Documents/choreo-weg-b/uc2/uc2-jwt.py)
+SUB_TOKEN=$(cat ~/Documents/choreo-weg-b/uc2/.sub-token)
+```
+
+**Testfolge (alle gegen `https://localhost:8443`, self-signed → `-k`; Status reicht, Body nur bei 3 und 5):**
+
+```sh
+# 1) kein Credential                     → 401
+curl -sk -o /dev/null -w '%{http_code}\n' \
+  "https://localhost:8443/transports/v1.0/connections?from=St.%20Gallen&to=Z%C3%BCrich&limit=4"
+# 2) nur JWT (kein Subscription-Key)     → 403
+curl -sk -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $JWT" \
+  "https://localhost:8443/transports/v1.0/connections?from=St.%20Gallen&to=Z%C3%BCrich&limit=4"
+# 3) JWT + gültiger Subscription-Key     → 200 + JSON-Payload
+curl -sk -w '\nHTTP:%{http_code}\n' -H "Authorization: Bearer $JWT" -H "Subscription-Key: $SUB_TOKEN" \
+  "https://localhost:8443/transports/v1.0/connections?from=St.%20Gallen&to=Z%C3%BCrich&limit=4"
+# 4) JWT + ungültiger Subscription-Key   → 403
+curl -sk -o /dev/null -w '%{http_code}\n' -H "Authorization: Bearer $JWT" -H "Subscription-Key: $(openssl rand -hex 32)" \
+  "https://localhost:8443/transports/v1.0/connections?from=St.%20Gallen&to=Z%C3%BCrich&limit=4"
+# 5) Stations-Suche                      → 200
+curl -sk -w '\nHTTP:%{http_code}\n' -H "Authorization: Bearer $JWT" -H "Subscription-Key: $SUB_TOKEN" \
+  "https://localhost:8443/transports/v1.0/locations?query=Z%C3%BCrich&limit=5"
+# 6) XML-Variante                        → 200 application/xml
+curl -sk -o /dev/null -w '%{http_code} %{content_type}\n' -H "Authorization: Bearer $JWT" -H "Subscription-Key: $SUB_TOKEN" \
+  "https://localhost:8443/transports/v1.0/connections-xml?from=St.%20Gallen&to=Z%C3%BCrich&limit=4"
+```
+
+**Nach dem Lauf: wo was auftaucht**
+
+- **Logs:** OpenSearch `gateway-logs-*` (Dashboards `:5601`) – Zugriffszeilen mit `401`/`403`/`200` im Feld `log`
+- **Traces:** Jaeger `:16686` – mit `traceparent: 00-…-01` pro Curl; Spans `policy.request.jwt-auth`, `policy.request.subscription-validation`
+- **Portal:** `transport-api-v1.0` steht auf PUBLISHED
+
+**Demo-Melodie:** 401 → 403 → 200 – drei Minuten, die die Policy-Kette erklären, ohne Cloud.
+
+**Ehrlich offen (nicht bewiesen):**
+
+- **429 für den `Partner`-Plan (60/Min) ist nicht durchgespielt** – 429 wurde bisher nur lokal bei UC1 (`basic-ratelimit` 3/Min) verifiziert. Ein 61er-Burst verbrennt die Quote (`stopOnQuotaReach`) – nur mit Absicht.
+- Portal-Browser-End-to-End – nur API-Status (PUBLISHED) bestätigt.
+
 ## API Portal and MCP Hub 1.0.0
 
 Das Standalone-Portal (separat vom Gateway) zeigt, was ein Konsument sieht. Es wird **nicht** von der Cloud-URI geöffnet – es ist eine eigene GitOps-Pipeline.
