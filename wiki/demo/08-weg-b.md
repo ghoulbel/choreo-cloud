@@ -77,24 +77,68 @@ ap gateway health     # → healthy
 
 ### 2. API anlegen und anwenden
 
+Voraussetzung: Gateway läuft (`docker compose up -d`) und die CLI ist verbunden:
+
+```sh
+ap gateway use --display-name demo
+ap gateway health     # → healthy
+```
+
+Alle Befehle ab Repo-Root (`~/Documents/choreo-cloud`); Pfade in anderen
+Verzeichnissen entsprechend anpassen.
+
 `RestApi` unter `/open-meteo/$version`, Upstream `https://api.open-meteo.com/v1`:
 
 ```sh
-ap gateway apply --file api-uc1.yaml
+ap gateway apply --file weg-b/uc1/api.yaml
 ```
+
+Erwartetes Ergebnis: `open-meteo-api-v1.0` im Zustand `deployed`
+(prüfen mit `ap gateway rest-api list`).
 
 Policies (in derselben YAML, `policies:`-Block):
 
 - `api-key-auth` – Header `API-Key`
 - `basic-ratelimit` – **3 Requests / 1 Minute**
 
+API-Key einmalig erstellen (der Key wird **nur einmal** angezeigt):
+
+```sh
+ap gateway rest-api api-key create --file weg-b/uc1/api-key.yaml
+```
+
+Key direkt danach merken, z. B. `UC1_API_KEY=<plaintext>`.
+
 ### 3. Was du danach siehst
+
+Tests gegen den Docker-Ingress `https://localhost:8443` (self-signed, daher `-k`):
+
+```sh
+# Ohne Key → 401
+curl -sk -o /dev/null -w '%{http_code}\n' \
+  "https://localhost:8443/open-meteo/v1.0/forecast?latitude=47.42&longitude=9.37&current_weather=true"
+
+# Mit Key, viermal hintereinander → 200 200 200 429
+for i in 1 2 3 4; do
+  curl -sk -H "API-Key: $UC1_API_KEY" -o /dev/null -w '%{http_code}\n' \
+    "https://localhost:8443/open-meteo/v1.0/forecast?latitude=47.42&longitude=9.37&current_weather=true"
+done
+```
+
+Oder mit dem Repo-Skript:
+
+```sh
+UC1_API_KEY=<plaintext> weg-b/uc1/test.sh
+```
 
 | Test | Ergebnis |
 |---|---|
 | Aufruf ohne Key | **401** |
 | Aufruf mit Key | **200** |
 | Vier schnelle Aufrufe | **200 200 200 429** |
+
+Hinweise: Der 429 zeigt das 3/min-Limit des Weg B (lokal, Demo-Scope) — kein
+Cloud-Verhalten. Nach 60 s ist das Fenster wieder frei. Das Limit gilt pro API (`apiname`), nicht pro API-Key.
 
 ### 4. Monitoring (verifiziert 05.12.2026)
 
