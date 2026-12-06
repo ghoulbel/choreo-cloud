@@ -13,7 +13,7 @@ Das ist der Punkt, an dem die meisten Demos falsch erzählen. Es gibt **drei Ebe
 | **Gateway, das wir selbst betreiben** | **`ap`** gegen den Gateway Controller (`:9090`) | `ap gateway apply --file api.yaml` legt API **und** Policies an, xDS-Push, **kein Neustart**, Rollback = `git revert` |
 | **Agent Control Plane** | **`amctl`**, inkl. `--client-id/--client-secret` | Build/Deploy/Rollback im CI möglich |
 
-**Entscheidung, die wir vorher treffen müssen:** Zeigen wir Weg A (GitHub App → Cloud baut und deployt automatisch, publizieren per Klick) oder Weg B (`ap` gegen ein eigenes Gateway, dafür vollständig deklarativ)? Beides ist legitim – **Weg B** ist die stärkere Automatisierungsstory, **Weg A** die stärkere Plattformstory. **Nach der Verifikation vom 05.12.2026 ist Weg B der Lead, Weg A der Vergleich** (der Kunde interessiert sich mehr für self-hosted). Nicht beides in einem Durchgang.
+**Entscheidung, die wir vorher treffen müssen:** Zeigen wir Weg A (anlegen, deployen und publizieren per Klick in der Konsole) oder Weg B (`ap` gegen ein eigenes Gateway, dafür vollständig deklarativ)? Beides ist legitim – **Weg B** ist die stärkere Automatisierungsstory, **Weg A** die stärkere Plattformstory. **Nach der Verifikation vom 05.12.2026 ist Weg B der Lead, Weg A der Vergleich** (der Kunde interessiert sich mehr für self-hosted). Nicht beides in einem Durchgang.
 
 Satz, der sitzen muss: *„Das Konsolen-UI ist die Control Plane, das Gateway ist die Laufzeit, und `ap` ist die Fernbedienung der Laufzeit."*
 
@@ -90,7 +90,7 @@ Die drei Fallen sind keine Risiken, die man abwägt, sondern Bedingungen, die ma
 
 **Zu Beginn der Demo-Vorphase werden Tests 2–5 und 8 mit der echten Demo-API und der echten YAML-Datei wiederholt.** Ein grüner Lauf mit einer Beispieldatei beweist nichts über die Datei, die auf der Bühne läuft.
 
-**Fallback, wenn das Gateway am Demotag nicht läuft:** Weg A in der Konsole zeigen (GitHub App → Auto Build → Auto Deploy) und den CLI-Teil als aufgezeichneten Screenshot oder als `ap gateway api list` gegen die lokale Instanz. Die Story bleibt dieselbe, der Beweis ist nur schwächer.
+**Fallback, wenn das Gateway am Demotag nicht läuft:** Weg A in der Konsole zeigen (API anlegen, Build and Deploy, Publish – alles per Klick) und den CLI-Teil als aufgezeichneten Screenshot oder als `ap gateway api list` gegen die lokale Instanz. Die Story bleibt dieselbe, der Beweis ist nur schwächer.
 
 ---
 

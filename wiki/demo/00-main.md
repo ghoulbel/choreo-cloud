@@ -37,8 +37,8 @@ Beide Quellen sind **offen und schlüssellos**. Sie bringen echte Schweizer Date
 
 | | **Weg A – über die Konsole** | **Weg B – über ein eigenes Gateway** |
 |---|---|---|
-| Was wir tun | API in der Konsole anlegen (OpenAPI importieren) oder das Repo per GitHub verbinden | Gateway lokal starten, API als YAML mit `ap gateway apply` aus Git ausliefern |
-| Was automatisch läuft | Build und Deploy nach jedem Commit | alles, was im Repo steht – inklusive Policies |
+| Was wir tun | API in der Konsole anlegen (OpenAPI importieren) | Gateway lokal starten, API als YAML mit `ap gateway apply` aus Git ausliefern |
+| Was automatisch läuft | nichts – Build and Deploy und Publish sind Klicks | alles, was im Repo steht – inklusive Policies |
 | Was es zeigt | Plattform: Lifecycle, Portal, Governance | Automatisierung: API als Code, Rollback per `git revert` |
 
 In der Demo ist **Weg B der Lead** (self-hosted, `ap` CLI, OpenSearch-Logs – genau das, was den Kunden interessiert; UC1 ist darauf verifiziert), **Weg A der Vergleichs-Block** (UC1 und UC2 entstehen in der Cloud-Konsole sichtbar; UC2 bleibt dort). Die Botschaft: selbst betreiben heisst nicht auf Governance verzichten – und die Cloud-Konsole zeigt denselben Gateway-Runtime, nur ohne die eigenen Daten bei Ihnen. Details: Unterseiten 02 und 03.
@@ -49,7 +49,7 @@ In der Demo ist **Weg B der Lead** (self-hosted, `ap` CLI, OpenSearch-Logs – g
 |---|---|
 | **Use Cases + API Management** | Zwei APIs entstehen, werden abgesichert, deployt, getestet, publiziert |
 | **Monitoring, verifiziert** | Weg B: eigene OpenSearch-Logs (401/200/429 echt nachweisbar) · Weg A: reproduzierbare 401/403/200/429 + Active-Deployment + Policies (Cloud-MVP hat keine Gateway-Logs) |
-| **Weg A (Konsole/GitHub)** | Repo verbinden, Commit, automatischer Build und Deploy |
+| **Weg A (Konsole)** | In der Konsole anlegen, absichern, Build and Deploy, Publish – alles per Klick |
 | **SOAP via Interceptor** *(optional)* | Ein SOAP-Backend hinter einer REST-API, ohne Zusatzprodukt |
 | **Custom Policy** *(optional)* | Eigenes Gateway-Image mit eigener Policy – nur Weg B |
 | **Weg B (eigenes Gateway + CLI)** | Dieselbe API als YAML im Repo, per `ap` ausgeliefert, kein Neustart |
@@ -59,7 +59,7 @@ In der Demo ist **Weg B der Lead** (self-hosted, `ap` CLI, OpenSearch-Logs – g
 ## Unterseiten
 
 - <ac:link><ri:page ri:content-title="01 Use Cases und Bausteine" /><ac:plain-text-link-body><![CDATA[01 · Use Cases und Bausteine]]></ac:plain-text-link-body></ac:link> – die beiden APIs im Detail, Policies, Subscription, Portal und die drei Credentials
-- <ac:link><ri:page ri:content-title="02 Wege A und B" /><ac:plain-text-link-body><![CDATA[02 · Wege A und B]]></ac:plain-text-link-body></ac:link> – Konsolen-/GitHub-Pfad und der CLI-Pfad mit eigenem Gateway
+- <ac:link><ri:page ri:content-title="02 Wege A und B" /><ac:plain-text-link-body><![CDATA[02 · Wege A und B]]></ac:plain-text-link-body></ac:link> – der Konsolen-Pfad und der CLI-Pfad mit eigenem Gateway
 - <ac:link><ri:page ri:content-title="03 Monitoring und Logging" /><ac:plain-text-link-body><![CDATA[03 · Monitoring und Logging]]></ac:plain-text-link-body></ac:link> – kein Log-UI im MVP, relevanter Nachweis via Requests und Policies
 - <ac:link><ri:page ri:content-title="04 SOAP-Backend anbinden" /><ac:plain-text-link-body><![CDATA[04 · SOAP-Backend anbinden]]></ac:plain-text-link-body></ac:link> – Interceptor Service auf dem Cloud-Gateway, Custom Policy nur auf eigenem Image
 - <ac:link><ri:page ri:content-title="05 AI Gateway als Option" /><ac:plain-text-link-body><![CDATA[05 · AI Gateway als Option]]></ac:plain-text-link-body></ac:link> – wo er sitzt, was er kann, was wir nicht versprechen

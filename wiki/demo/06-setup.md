@@ -9,7 +9,7 @@ Die Reihenfolge ist verbindlich: eine Person macht alles, jeder Verzug verschieb
 |---|---|
 | 1 | Tenant prüfen (Trial: **1 Environment**, Gateway `Default`, **5 APIs**), Zugänge, Entscheidung Weg A oder B · **Agent Management aktiv?** (ohne das gibt es kein AI-Gateway, egal was wir später entscheiden) |
 | 2 | Zwei OpenAPI-Dateien (3.x, mit `operationId`s und Beispielantworten): UC1 `/v1/forecast` → `api.open-meteo.com`, UC2 `/connections`, `/locations`, `/connections-xml` → `transport.opendata.ch`. **Kein Backend, kein Hosting** |
-| 3 | Repo mit `openapi.yaml` (+ `.choreo/component.yaml`, falls Weg A) |
+| 3 | Repo mit `openapi.yaml` |
 | 4 | API angelegt, API-Key erzeugt, **Build and Deploy** erfolgreich, 401/200 verifiziert |
 | 5 | Rate Limit + Set Headers eingebaut und getestet (429 gesehen) |
 | 6 | Portal + Theme-ZIP, zweite View, Publikation · **AI-Entscheid**: Agent Management im Tenant aktiv? Provider-Key getestet? → live oder Ausblick |

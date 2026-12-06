@@ -175,7 +175,7 @@ Dieser Block ist absichtlich ehrlich: er trennt, was **belegt** ist, von dem, wa
 
 ### Offen / nicht bewiesen (Backlog, kein Anspruch auf Vollständigkeit)
 
-- **GitHub → Choreo CI/CD (Build and Deploy on Commit)**: bislang nur vorbereitet (OpenAPI-Dateien im Repo), nicht gegen den Tenant durchgespielt. Offen: Komponente mit Repo verbinden, ein leerer Commit → Build läuft → Portal zeigt aktualisierte Version.
+- **Kein Git-CI/CD in API Management Cloud.** Die aktuellen Cloud-Docs (choreolabs.com, geprüft 07.12.2026) kennen nur Proxys „from scratch“ oder „with a contract“ – keinen Repo-Connect und keinen Auto-Build aus Git. Git-basierte Pipelines gibt es nur über das eigene Gateway (Weg B, `ap` in CI) oder im separaten Developer-Platform-Produkt (eigener Trial). Das committed `demo/uc1-weather/.choreo/component.yaml` (8de44d0) bleibt ohne Konsolen-Gegenstück – bewusst belassen.
 - **Trockenlauf**: keine durchgehende, getimete Probe des kompletten Ablaufs (90-Minuten-Fenster inkl. Fallbacks).
 - **Stale Portal-Tile `St. Gallen Weather`** (alte UC1): per unterstütztem Weg nicht entfernbar; braucht Choreo-Support (oder Restore/Republish + Unpublish versuchen).
 - **Advanced Rate Limit / Set Headers** als optionale Demo-Beats nicht geübt.
@@ -184,9 +184,8 @@ Dieser Block ist absichtlich ehrlich: er trennt, was **belegt** ist, von dem, wa
 
 ### Was es für den Abschluss braucht
 
-1. Einmaliger Durchlauf **GitHub → Choreo** (leerer Commit) als Beweis des CI/CD-Pfads.
-2. Eine Trockenlauf-Session mit der Checkliste aus Unterseite 06.
-3. Support-Ticket / Antwort zur stale Portal-Tile.
+1. Eine Trockenlauf-Session mit der Checkliste aus Unterseite 06.
+2. Support-Ticket / Antwort zur stale Portal-Tile.
 
 ---
 
