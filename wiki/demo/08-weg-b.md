@@ -171,11 +171,11 @@ Das Portal baut danach die View aus den YAML-Files neu (Rebuild ca. 30–90 s). 
 
 ### 3. Verifiziert am 05.12.2026
 
-- Bundled Sample **reading-list-api v1.0** aus den Portal-Samples publiziert
+- Bundled Sample **reading-list-api v1.0** aus den Portal-Samples publiziert (am 07.12.2026 wieder entfernt)
 - UC2 als **transport-api-v1.0** publiziert (Antwort `201`): `{name: "Swiss Transport API", version: "v1.0", status: "PUBLISHED"}`
-- Portal-API bestätigt beide APIs `PUBLISHED` (`GET /api-portal/api/v0.9/apis`, count 2)
+- Portal-API bestätigt beide APIs `PUBLISHED` (`GET /api-portal/api/v0.9/apis`, count 2; am 07.12.2026 wieder auf count 1 zurückgeführt)
 - Das Manifest-Endpunkt `transport.opendata.ch` ist für den Demo-Aufbau auf den internen Router-Pfad gesetzt – ausserhalb dieses Demo-Setups ist das Katalogeintrag, keine öffentliche URL
-- **Hinweis (ehrlich):** die Tile-Anzeige im Browser wurde nicht abschliessend verifiziert; bestätigt ist der API-Status. Entfernen des Samples vom Katalog ist bewusst noch offen
+- **Hinweis (ehrlich):** die Tile-Anzeige im Browser wurde nicht abschliessend verifiziert; bestätigt ist der API-Status. Das Sample wurde am 07.12.2026 per REST-`DELETE` aus dem Katalog entfernt (count 1, nur noch `transport-api-v1.0`)
 
 ## Wichtige Lektionen aus UC1 und UC2
 
@@ -202,13 +202,13 @@ Dieser Block trennt **belegt** von **offen** (in der Tradition von Unterseite 07
 - UC2: RestApi `swiss-transport-api-v1.0` deployed; `jwt-auth` + `subscription-validation`; `Partner`-Plan (60/Min) aktiv; Subscription aktiv.
 - UC2-Testfolge: kein Credential 401 · nur Bearer 403 · Bearer + Subscription-Key 200 · ungültiger Key 403 · `/locations?query=` 200.
 - `/connections-xml`: `request-rewrite` (ReplaceFullPath → `/connections`) + `json-xml-mediator` (JSON→XML) – Antwort **200 `application/xml`**.
-- API Portal 1.0.0 installiert und gesund (`:9243/health` → ok); Sample und UC2 publiziert (API-bestätigt `PUBLISHED`).
+- API Portal 1.0.0 installiert und gesund (`:9243/health` → ok); UC2 publiziert (API-bestätigt `PUBLISHED`); Sample entfernt (07.12.2026, count 1)
 - Registration des Gateways in Cloud (EU): **getestet – Gateway steht auf *Active*** (06.12.2026); Artefakt-Push der UC1/UC2-RestApis vom Control Plane abgelehnt (fehlende `gateway.api-platform.wso2.com/project-id`-Annotation); Sichtbarkeit/Read-only in der Konsole nicht verifiziert; weiterhin keine Cloud-Logs.
 
 ### Offen / nicht bewiesen
 
 - 429 für den `Partner`-Plan (60/Min) nie durchgespielt.
-- Der `reading-list-api-v1.0`-Sample steht noch im Katalog – entfernen offen.
+- Der `reading-list-api-v1.0`-Sample wurde am 07.12.2026 per REST-`DELETE` aus dem Katalog entfernt (count 1, nur `transport-api-v1.0`).
 - UC2-Demo-Schlüsselpaar wurde im Verlauf des Abends per Ausgabe offen gelegt (siehe interne Notizen) – Rotation nach der Demo einplanen.
 - XML-Beat: XML-Payload nur bis ~12 KB gesehen; grosse Dokumente ungetestet.
 - Portal-View nicht browser-seitig Ende-zu-Ende abgenommen (API-Status bestätigt).
