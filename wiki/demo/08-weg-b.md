@@ -313,18 +313,41 @@ Cloud-Verhalten. Nach 60 s ist das Fenster wieder frei. Das Limit gilt pro API (
 
 ## Use Case 2 – Swiss Transport API (komplex)
 
-### 1. RestApi anlegen
+UC2 zeigt die erweiterte Policy-Kette: JWT-Authentifizierung plus Subscription-Validation plus eine XML-Variante derselben API. Durchgängig verifiziert am 05./06.12.2026 gegen das Standalone-Gateway (`:8443`, self-signed) – jeder Schritt nennt *was* zu tun ist, *wie* es geht und woran du erkennst, dass es geklappt hat.
 
-`RestApi` **`swiss-transport-api-v1.0`**, Context `/transports/v1.0`, Upstream `https://transport.opendata.ch/v1`. Installiert: `ap gateway apply --file uc2-api.yaml` → RestApi deployed.
+### 1. Voraussetzungen und Gateway aufsetzen
 
-Operationen: `GET /connections`, `GET /locations`, `GET /connections-xml`.
+- Gateway installiert und CLI verbunden wie in Use Case 1, Schritte 1–2: `docker compose up -d`, `ap gateway add --display-name demo --server http://localhost:9090 --auth basic`, `ap gateway use --display-name demo`, `ap gateway health` → **healthy**.
+- Demo-Rechner: `~/Documents/choreo-weg-b/uc2/` – dort liegen die maschinen-lokalen UC2-Artefakte (Keypair, `.sub-token`, `subscription.yaml`). Credential-frei im Repo: `weg-b/uc2/` (`uc2-api.yaml`, `uc2-api-xml.yaml`, `uc2-setup.sh`, `uc2-jwt.py`, `subscription-plan.yaml`).
 
-### 2. JWT Auth und Subscription Validation anwenden
+### 2. JWT-Keypair erzeugen
+
+Einmal pro Demo-Setup:
+
+```sh
+cd ~/Documents/choreo-weg-b/uc2
+openssl genrsa -out transport-private.pem 2048
+openssl rsa -in transport-private.pem -pubout -out transport-public.pem
+```
+
+Der private Key bleibt lokal (chmod 600) und wird **nie** committet; nur der öffentliche Key geht als JWKS in das Gateway (siehe Schritt 4). `uc2-jwt.py` signiert damit Test-Tokens (RS256, `iss demo-issuer-001`, `sub demo-user`, `scope read`, 1 h TTL).
+
+### 3. RestApi anlegen und anwenden
+
+`RestApi` **`swiss-transport-api-v1.0`**, Context `/transports/v1.0`, Upstream `https://transport.opendata.ch/v1`:
+
+```sh
+ap gateway apply --file uc2-api.yaml
+```
+
+Erwartet: `ap gateway rest-api list` zeigt `swiss-transport-api-v1.0` im Zustand **`deployed`**. Operationen: `GET /connections`, `GET /locations`, `GET /connections-xml`.
 
 Policies (global angehängt):
 
-- `jwt-auth` v1 – Bearer-Token (JWT via Key Manager, Issuer konfiguriert im `uc2-setup.sh`; im Demo-Setup **RS256**, Demo-Issuer)
+- `jwt-auth` v1 – Bearer-Token (JWT via Key Manager, Issuer konfiguriert; im Demo-Setup **RS256**, Demo-Issuer)
 - `subscription-validation` v1 – Header `Subscription-Key`
+
+### 4. Key Manager im Gateway konfigurieren
 
 **Wichtig – jwt-auth braucht den Key Manager im Gateway, nicht in der RestApi:**
 Die Policy `jwt-auth` v1 liest die Key Manager aus der Gateway-Konfiguration `configs/config.toml` (im Container gemountet als `/etc/policy-engine/config.toml`), nicht aus den `systemParameters` der RestApi. Fehlt der Block, werden die Routen beim Deploy übersprungen – UC2 antwortet mit **404**, und der Policy-Engine-Log meldet `no such key: jwtauth_v1`.
@@ -344,61 +367,36 @@ inline = """
 
 Nach der Anpassung den Gateway-Runtime-Container neu starten (z. B. `docker compose restart gateway-runtime`) und ca. 60 Sekunden warten, bis Envoy die Listener neu initialisiert hat – vorher liefern Requests `Connection reset by peer`. Danach greift `jwt-auth` wie erwartet.
 
-### 3. Partner-Plan und Subscription
-
-- Subscription-Plan **`Partner`**, 60 Requests / Minute – aktiv
-- Demo-Subscription auf den `Partner`-Plan – aktiv
-
-### 4. Testfolge (verifiziert 05.12.2026)
-
-| Credential | Ergebnis |
-|---|---|
-| kein Credential | **401** |
-| JWT, kein Subscription-Key | **403** („Subscription required for this API: no subscription token or application identity provided“) |
-| JWT + gültiger Subscription-Key | **200** (echter Transport-Payload) |
-| JWT + ungültiger Subscription-Key | **403** |
-| `/locations?query=St. Gallen` | **200** |
-
-### 5. `/connections-xml` – Request Rewrite + JSON/XML Mediator
-
-GET `/connections-xml` ist kein echter Upstream-Pfad; der Payload kommt von `/connections` als JSON, die Antwort soll aber XML sein.
-
-Auf Resource-Ebene (nur für `/connections-xml`):
-
-- **`request-rewrite` v1** – `pathRewrite: { type: ReplaceFullPath, replaceFullPath: /connections }`
-- **`json-xml-mediator` v1** – `upstreamPayloadFormat: json`, `downsteamPayloadFormat: xml` (der `downsteam`-Schreibfehler ist kein Tippfehler – das ist der echte Parametername im Policy-Schema des Gateways)
-
-Angewendet mit `ap gateway apply --file uc2-api-xml.yaml` (Exit 0, „RestApi updated successfully“).
-
-| Test | Ergebnis |
-|---|---|
-| ohne Credential | **401** |
-| JWT ohne Subscription-Key | **403** |
-| JWT + ungültiger Key | **403** |
-| JWT + gültiger Key | **200 `application/xml`** (ca. 11,5 KB, gültiges XML) |
-
-Nach dem `apply` zeigt die Route für wenige Sekunden 404, bis der Router re-synct – danach greifen die Policies wie erwartet.
-
-### 6. Runbook – API ist deployed: was jetzt, und wie testen
-
-**Zustand kurz prüfen (Demo-Rechner):**
+### 5. Plan und Subscription anlegen
 
 ```sh
-docker compose -f ~/Documents/choreo-weg-b/wso2apip-api-gateway-1.2.0/docker-compose.yaml ps
+# Partner-Plan: 60 Requests/Minute, stopOnQuotaReach
+ap gateway subscription-plan create --file subscription-plan.yaml
+# Demo-Subscription auf den Plan (subscription.yaml enthält den Subscription-Token – nur lokal auf dem Demo-Rechner, nicht im Repo)
+ap gateway subscription create --file subscription.yaml
+```
+
+Erwartet: `ap gateway subscription-plan list` → `Partner · 60/Min · ACTIVE`; `ap gateway subscription list` → STATUS **ACTIVE**.
+
+### 6. Was du danach siehst – Testfolge (verifiziert 05./06.12.2026)
+
+Kurzprüfung des Standes (Demo-Rechner):
+
+```sh
 ap gateway health                   # healthy
 ap gateway rest-api list            # swiss-transport-api-v1.0 · deployed
 ap gateway subscription list        # STATUS ACTIVE
 ap gateway subscription-plan list   # Partner · 60/Min · ACTIVE
 ```
 
-**Test-Variablen setzen (JWT live, 1 h gültig; Token-Datei lokal, chmod 600 – nie in Logs/Chat):**
+Test-Variablen setzen (JWT live, 1 h gültig; Token-Datei lokal, chmod 600 – nie in Logs/Chat):
 
 ```sh
 JWT=$(python3 ~/Documents/choreo-weg-b/uc2/uc2-jwt.py)
 SUB_TOKEN=$(cat ~/Documents/choreo-weg-b/uc2/.sub-token)
 ```
 
-**Testfolge (alle gegen `https://localhost:8443`, self-signed → `-k`; Status reicht, Body nur bei 3 und 5):**
+Testfolge (alle gegen `https://localhost:8443`, self-signed → `-k`):
 
 ```sh
 # 1) kein Credential                     → 401
@@ -421,6 +419,15 @@ curl -sk -o /dev/null -w '%{http_code} %{content_type}\n' -H "Authorization: Bea
   "https://localhost:8443/transports/v1.0/connections-xml?from=St.%20Gallen&to=Z%C3%BCrich&limit=4"
 ```
 
+| Credential | Ergebnis |
+|---|---|
+| kein Credential | **401** |
+| JWT, kein Subscription-Key | **403** („Subscription required for this API: no subscription token or application identity provided“) |
+| JWT + gültiger Subscription-Key | **200** (echter Transport-Payload) |
+| JWT + ungültiger Subscription-Key | **403** |
+| `/locations?query=St. Gallen` | **200** |
+| `/connections-xml` | **200 `application/xml`** (ca. 11,5 KB, gültiges XML) |
+
 **Nach dem Lauf: wo was auftaucht**
 
 - **Logs:** OpenSearch `gateway-logs-*` (Dashboards `:5601`) – Zugriffszeilen mit `401`/`403`/`200` im Feld `log`
@@ -429,7 +436,33 @@ curl -sk -o /dev/null -w '%{http_code} %{content_type}\n' -H "Authorization: Bea
 
 **Demo-Melodie:** 401 → 403 → 200 – drei Minuten, die die Policy-Kette erklären, ohne Cloud.
 
-**Ehrlich offen (nicht bewiesen):**
+### 7. `/connections-xml` – Request Rewrite + JSON/XML Mediator
+
+GET `/connections-xml` ist kein echter Upstream-Pfad; der Payload kommt von `/connections` als JSON, die Antwort soll aber XML sein.
+
+Auf Resource-Ebene (nur für `/connections-xml`):
+
+- **`request-rewrite` v1** – `pathRewrite: { type: ReplaceFullPath, replaceFullPath: /connections }`
+- **`json-xml-mediator` v1** – `upstreamPayloadFormat: json`, `downsteamPayloadFormat: xml` (der `downsteam`-Schreibfehler ist kein Tippfehler – das ist der echte Parametername im Policy-Schema des Gateways)
+
+Angewendet mit `ap gateway apply --file uc2-api-xml.yaml` (Exit 0, „RestApi updated successfully“).
+
+| Test | Ergebnis |
+|---|---|
+| ohne Credential | **401** |
+| JWT ohne Subscription-Key | **403** |
+| JWT + ungültiger Key | **403** |
+| JWT + gültiger Key | **200 `application/xml`** (ca. 11,5 KB, gültiges XML) |
+
+Nach dem `apply` zeigt die Route für wenige Sekunden 404, bis der Router re-synct – danach greifen die Policies wie erwartet.
+
+### 8. Monitoring und Tracing
+
+- **Monitoring und Data View:** siehe Use Case 1, Schritt 4 (`gateway-logs-*`, Anlage per Browser oder API; Zugriffszeilen im Feld `log`, es gibt kein `respCd`-Feld).
+- **Tracing:** siehe Use Case 1, Schritt 5 (`traceparent`-Header, Jaeger `:16686`).
+- UC2-spezifisch sichtbar: Spans `policy.request.jwt-auth` und `policy.request.subscription-validation`; 401-Requests short-circuiten in der Policy-Engine (Router-Spans erst mit gültigem JWT+Key-Paar).
+
+### 9. Ehrlich offen (nicht bewiesen)
 
 - **429 für den `Partner`-Plan (60/Min) ist nicht durchgespielt** – 429 wurde bisher nur lokal bei UC1 (`basic-ratelimit` 3/Min) verifiziert. Ein 61er-Burst verbrennt die Quote (`stopOnQuotaReach`) – nur mit Absicht.
 - Portal-Browser-End-to-End – nur API-Status (PUBLISHED) bestätigt.
