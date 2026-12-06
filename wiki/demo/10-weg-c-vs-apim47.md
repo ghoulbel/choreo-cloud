@@ -1,3 +1,4 @@
+<!-- confluence-id: 1436909572 -->
 # 10 Weg C vs. APIM 4.7
 
 Kurzeinordnung: **Weg C** (Self-hosted Gateway auf eigener Infra, Choreo-Cloud als Control Plane) und **WSO2 API Manager 4.7** sind **zwei verschiedene Produktlinien** desselben Herstellers, kein Upgrade-Pfad. Weg C ist die neue API-Platform-Schiene (Control Plane in der Cloud, Gateway bei dir, Git-YAML-first), APIM 4.7 ist die reife On-Premise-Linie (Komplett-Stack, Datenbank, Key Manager, Traffic Manager, Publisher und Developer Portal).
