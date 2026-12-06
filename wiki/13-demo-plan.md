@@ -1,7 +1,7 @@
 <!-- confluence-id: 1431306294 -->
 # Choreo Cloud - Demo
 
-<ac:structured-macro ac:name="info"><ac:rich-text-body><p><strong>Vorbereitungsplan, nicht Drehbuch.</strong> Dieses Dokument beantwortet eine einzige Frage: <em>Was müssen wir können, bauen und bereitstellen, damit die Demo steht?</em> Die Details liegen in acht Unterseiten – hier steht nur, was wir zeigen, was noch entschieden werden muss und in welchem Schritt was kommt.</p></ac:rich-text-body></ac:structured-macro>
+<ac:structured-macro ac:name="info"><ac:rich-text-body><p><strong>Vorbereitungsplan, nicht Drehbuch.</strong> Dieses Dokument beantwortet eine einzige Frage: <em>Was müssen wir können, bauen und bereitstellen, damit die Demo steht?</em> Die Details liegen in neun Unterseiten – hier steht nur, was wir zeigen, was noch entschieden werden muss und in welchem Schritt was kommt.</p></ac:rich-text-body></ac:structured-macro>
 
 ## Ziel und Scope
 
@@ -67,6 +67,7 @@ In der Demo ist **Weg B der Lead** (self-hosted, `ap` CLI, OpenSearch-Logs – g
 - <ac:link><ri:page ri:content-title="07 Weg A – Schritt für Schritt" /><ac:plain-text-link-body><![CDATA[07 · Weg A – Schritt für Schritt]]></ac:plain-text-link-body></ac:link> – konkrete Klickpfade für UC1 und UC2, so wie wir sie gebaut haben
 - <ac:link><ri:page ri:content-title="08 Weg B – Schritt für Schritt" /><ac:plain-text-link-body><![CDATA[08 · Weg B – Schritt für Schritt]]></ac:plain-text-link-body></ac:link> – lokales Gateway mit `ap` CLI, UC1/UC2 verifiziert, OpenSearch/Jaeger, API Portal
 - <ac:link><ri:page ri:content-title="09 Weg C – Hybrid" /><ac:plain-text-link-body><![CDATA[09 · Weg C – Hybrid]]></ac:plain-text-link-body></ac:link> – Cloud Control Plane + self-hosted Gateway (2026-12-06): gateway-discovered APIs, Custom Policy, 429-Nachweis
+- <ac:link><ri:page ri:content-title="10 Weg C vs. APIM 4.7" /><ac:plain-text-link-body><![CDATA[10 · Weg C vs. APIM 4.7]]></ac:plain-text-link-body></ac:link> – Cloud Control Plane vs. APIM 4.7: Gegenüberstellung, Entscheidungsmatrix, Caveats (2026-12-06)
 
 ## Festgelegt und offen
 
