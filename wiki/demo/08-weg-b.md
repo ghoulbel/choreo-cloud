@@ -10,7 +10,7 @@ Die Unterseite 02 erklärt *was* Weg A und Weg B sind. Diese Seite zeigt *wie* W
 | Bereich | Wo | Wofür |
 |---|---|---|
 | **Gateway** (Standalone, `github.com/wso2/api-platform`) | Lokal auf diesem Demo-Rechner | Laufzeit: Policies, Rate Limits, Logs, Tracing |
-| **`ap` CLI** (v0.9.3) | CLI-Binary im `~/Documents/choreo-weg-b/…`-Verzeichnis | Control Plane für das Gateway: `ap gateway …` |
+| **`ap` CLI** (v0.9.3) | CLI-Binary, auf PATH (z. B. `~/.local/bin/ap`) – Download siehe unten | Control Plane für das Gateway: `ap gateway …` |
 | **OpenSearch Dashboards** | `:5601` | Eigene Gateway-Logs |
 | **Jaeger** | `:16686` | Eigene Traces (OpenTelemetry) |
 | **API Portal and MCP Hub** (v1.0.0) | `https://localhost:9543` (UI), `:9243` (Plattform-API) | Der API-Katalog: Listing, Subscribe |
@@ -19,6 +19,33 @@ Die Unterseite 02 erklärt *was* Weg A und Weg B sind. Diese Seite zeigt *wie* W
 - **Controller-Port:** `:9090`
 - **Router-Ports:** `:8380` / `:8381`
 - Artifacts (`uc2-api.yaml`, `subscription-plan.yaml`, …) liegen im Demo-Verzeichnis `~/Documents/choreo-weg-b/`, nicht im Demo-Repo.
+
+## Download und Installation
+
+Beide kommen aus den GitHub-Releases von `wso2/api-platform` — nichts davon liegt im Demo-Repo.
+
+**Gateway (Linux x86_64):**
+
+```sh
+curl -sLO https://github.com/wso2/api-platform/releases/download/gateway/v1.2.0/wso2apip-api-gateway-1.2.0.zip
+unzip wso2apip-api-gateway-1.2.0.zip
+cd wso2apip-api-gateway-1.2.0/scripts
+./setup.sh            # AES-256-Key, Listener-Zertifikat, Admin-Credentials
+docker compose up -d
+```
+
+**`ap` CLI (Linux x86_64):**
+
+```sh
+curl -sLO https://github.com/wso2/api-platform/releases/download/ap/v0.9.3/ap-linux-amd64-v0.9.3.zip
+unzip ap-linux-amd64-v0.9.3.zip
+chmod +x ap-linux-amd64-v0.9.3/ap
+cp ap-linux-amd64-v0.9.3/ap ~/.local/bin/ap    # oder ein anderer Verzeichnis auf PATH
+ap version
+```
+
+- Andere Plattformen: gleicher Namensaufbau `ap-<os>-<arch>-v0.9.3.zip` (linux-arm64, darwin-amd64/arm64, windows-amd64/arm64) — siehe `https://github.com/wso2/api-platform/releases`
+- Danach `ap gateway add` → `ap gateway health` wie in UC1 §1.
 
 ## Allgemeines Muster
 
