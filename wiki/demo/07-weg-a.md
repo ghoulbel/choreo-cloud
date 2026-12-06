@@ -33,7 +33,7 @@ Alle Schritte wurden in der **API Management Console** gemacht, nicht im regulä
 - Console → API Management → Projekt **Demo** → **Create API** → **REST API** → **Start with a contract**
 - Upload: `demo/uc1-weather/openapi.yaml`
 - **Endpoint** exakt: `https://api.open-meteo.com` — **kein Pfad, kein Query-String**
-- Name: z. B. `st-gallen-weather`
+- Name: z. B. `st-gallen-weather02`
 
 **Wichtig:** Die Ressource im Vertrag muss der Upstream-Pfad sein (`/v1/forecast`), nicht ein eigener Proxy-Pfad. Ein eigener Proxy-Pfad (`/weather/current`) plus Request Rewrite (`ReplaceFullPath: /v1/forecast`) führte in der Praxis zu 404 – der Vertrag muss den Upstream spiegeln.
 
@@ -58,7 +58,7 @@ Alle Schritte wurden in der **API Management Console** gemacht, nicht im regulä
 
 ```
 curl -H "API-Key: <KEY>" \
-  "https://t69ppcgxs4-gw-p1.dp1.eu.cloud.choreolabs.io/demo/st-gallen-weather/v1.0.0/v1/forecast?latitude=47.42&longitude=9.37&current=temperature_2m"
+  "https://t69ppcgxs4-gw-p1.dp1.eu.cloud.choreolabs.io/demo/st-gallen-weather02/v1.0.0/v1/forecast?latitude=47.42&longitude=9.37&current=temperature_2m"
 ```
 
 ### 5. Basic Rate Limit

@@ -97,6 +97,24 @@ Policies (global angehängt):
 - `jwt-auth` v1 – Bearer-Token (JWT via Key Manager, Issuer konfiguriert im `uc2-setup.sh`; im Demo-Setup **RS256**, Demo-Issuer)
 - `subscription-validation` v1 – Header `Subscription-Key`
 
+**Wichtig – jwt-auth braucht den Key Manager im Gateway, nicht in der RestApi:**
+Die Policy `jwt-auth` v1 liest die Key Manager aus der Gateway-Konfiguration `configs/config.toml` (im Container gemountet als `/etc/policy-engine/config.toml`), nicht aus den `systemParameters` der RestApi. Fehlt der Block, werden die Routen beim Deploy übersprungen – UC2 antwortet mit **404**, und der Policy-Engine-Log meldet `no such key: jwtauth_v1`.
+
+```toml
+[policy_configurations.jwtauth_v1]
+
+[[policy_configurations.jwtauth_v1.keymanagers]]
+name = "DemoIssuer"
+issuer = "demo-issuer-001"
+
+[policy_configurations.jwtauth_v1.keymanagers.jwks.local]
+inline = """
+<Inhalt von transport-public.pem>
+"""
+```
+
+Nach der Anpassung den Gateway-Runtime-Container neu starten (z. B. `docker compose restart gateway-runtime`) und ca. 60 Sekunden warten, bis Envoy die Listener neu initialisiert hat – vorher liefern Requests `Connection reset by peer`. Danach greift `jwt-auth` wie erwartet.
+
 ### 3. Partner-Plan und Subscription
 
 - Subscription-Plan **`Partner`**, 60 Requests / Minute – aktiv
