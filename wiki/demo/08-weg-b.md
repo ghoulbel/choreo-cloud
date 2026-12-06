@@ -369,12 +369,35 @@ Nach der Anpassung den Gateway-Runtime-Container neu starten (z. B. `docker comp
 
 ### 5. Plan und Subscription anlegen
 
+Der Subscription-Token ist **opak und selbst gewählt** – das Gateway vergibt ihn nicht. Er entsteht in drei Schritten:
+
 ```sh
-# Partner-Plan: 60 Requests/Minute, stopOnQuotaReach
+# a) Token selbst ziehen (64 Hex-Zeichen, ~256 Bit; secrets statt /dev/urandom-Handarbeit)
+python3 -c 'import secrets; print(secrets.token_hex(32))' > ~/Documents/choreo-weg-b/uc2/.sub-token
+chmod 600 ~/Documents/choreo-weg-b/uc2/.sub-token
+```
+
+```yaml
+# b) subscription.yaml schreiben – Token mit API und Plan verknüpfen
+#    (Datei maschinen-lokal, enthält den Token im Klartext → nie ins Repo)
+apiVersion: gateway.api-platform.wso2.com/v1
+kind: Subscription
+metadata:
+  name: demo-transport-partner
+spec:
+  apiId: swiss-transport-api-v1.0      # ← Verknüpfung zur API: genau diese Zeichenkette
+  subscriptionPlanId: <Plan-UUID>      # aus `ap gateway subscription-plan list` (Partner, 60/Min)
+  status: ACTIVE
+  subscriptionToken: <Inhalt von .sub-token>
+```
+
+```sh
+# c) Anwenden
 ap gateway subscription-plan create --file subscription-plan.yaml
-# Demo-Subscription auf den Plan (subscription.yaml enthält den Subscription-Token – nur lokal auf dem Demo-Rechner, nicht im Repo)
 ap gateway subscription create --file subscription.yaml
 ```
+
+Wie die Verknüpfung wirkt: der CR deklariert „Token X berechtigt für `apiId` Y auf Plan Z“. `ap gateway subscription create` registriert genau das im Gateway-Store; die Policy `subscription-validation` (Header `Subscription-Key`, auf der RestApi global) prüft bei jedem Request dagegen – Treffer mit Status ACTIVE → weiter, sonst **403**. Der Token ist kein JWT, hat keine Claims und keinen Ablauf; er bleibt gültig, bis die Subscription gelöscht oder mit neuem Token neu angelegt wird (Rotation: neuen Token ziehen, CR updaten, `delete`/`create`).
 
 Erwartet: `ap gateway subscription-plan list` → `Partner · 60/Min · ACTIVE`; `ap gateway subscription list` → STATUS **ACTIVE**.
 
