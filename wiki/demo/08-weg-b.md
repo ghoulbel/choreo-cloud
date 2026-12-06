@@ -109,7 +109,19 @@ API-Key einmalig erstellen (der Key wird **nur einmal** angezeigt):
 ap gateway rest-api api-key create --file weg-b/uc1/api-key.yaml
 ```
 
+Der Key-Name kommt aus `metadata.name` der ApiKey-Datei (hier `demo-openmeteo-key`). `ap gateway rest-api api-key list --id open-meteo-api-v1.0` zeigt nur Metadaten (Name, Status, Ablaufdatum), nie den Plaintext:
+
+```sh
+ap gateway rest-api api-key list --id open-meteo-api-v1.0
+```
+
 Key direkt danach merken, z. B. `UC1_API_KEY=<plaintext>`.
+
+**`create` vs. `regenerate`:**
+- `create` wird **einmal pro Key-Name** verwendet und zeigt den Plaintext genau einmal an.
+- Für einen frischen Wert **desselben** Keys: `ap gateway rest-api api-key regenerate --id open-meteo-api-v1.0 --key-name demo-openmeteo-key` – der bisherige Wert wird damit ungültig (ältere Kopien liefern 401); der neue Plaintext wird **einmal** angezeigt.
+- Mehrere parallel gültige Keys: zweite ApiKey-CR mit anderem `metadata.name` anlegen und erneut `create --file` ausführen.
+- Nach `create` / `regenerate` ca. 10 Sekunden warten (xDS-Push an den Runtime), bevor getestet wird.
 
 ### 3. Was du danach siehst
 
