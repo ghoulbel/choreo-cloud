@@ -18,7 +18,7 @@ Die Unterseite 02 erklärt *was* Weg A und Weg B sind. Diese Seite zeigt *wie* W
 - **Gateway-Distribution:** `gateway/v1.2.0` (`wso2apip-api-gateway-1.2.0`)
 - **Controller-Port:** `:9090`
 - **Router-Ports:** `:8380` / `:8381`
-- Gateway-Laufzeitzustand (RestApis via `ap` angewendet, Portal-Stand, Zertifikate, `.sub-token`, `transport-private.pem`) liegt auf dem Demo-Rechner unter `~/Documents/choreo-weg-b/uc2/` – **nicht** im Repo. Die credential-freien Artefakte sind im Repo unter `weg-b/uc2/` committed (`uc2-api.yaml`, `uc2-api-xml.yaml`, `uc2-setup.sh`, `uc2-jwt.py`, `subscription-plan.yaml`).
+- Gateway-Laufzeitzustand (RestApis via `ap` angewendet, Portal-Stand, Zertifikate, `.sub-token`, `transport-private.pem`) liegt auf dem Demo-Rechner unter `~/Documents/choreo-weg-b/uc2/` – **nicht** im Repo. Die credential-freien Artefakte sind im Repo unter `weg-b/uc2/` committed (`uc2-api.yaml`, `uc2-setup.sh`, `uc2-jwt.py`, `subscription-plan.yaml`).
 
 ### Container-Übersicht
 
@@ -318,7 +318,7 @@ UC2 zeigt die erweiterte Policy-Kette: JWT-Authentifizierung plus Subscription-V
 ### 1. Voraussetzungen und Gateway aufsetzen
 
 - Gateway installiert und CLI verbunden wie in Use Case 1, Schritte 1–2: `docker compose up -d`, `ap gateway add --display-name demo --server http://localhost:9090 --auth basic`, `ap gateway use --display-name demo`, `ap gateway health` → **healthy**.
-- Demo-Rechner: `~/Documents/choreo-weg-b/uc2/` – dort liegen die maschinen-lokalen UC2-Artefakte (Keypair, `.sub-token`, `subscription.yaml`). Credential-frei im Repo: `weg-b/uc2/` (`uc2-api.yaml`, `uc2-api-xml.yaml`, `uc2-setup.sh`, `uc2-jwt.py`, `subscription-plan.yaml`).
+- Demo-Rechner: `~/Documents/choreo-weg-b/uc2/` – dort liegen die maschinen-lokalen UC2-Artefakte (Keypair, `.sub-token`, `subscription.yaml`). Credential-frei im Repo: `weg-b/uc2/` (`uc2-api.yaml`, `uc2-setup.sh`, `uc2-jwt.py`, `subscription-plan.yaml`).
 
 ### 2. JWT-Keypair erzeugen
 
@@ -468,7 +468,7 @@ Auf Resource-Ebene (nur für `/connections-xml`):
 - **`request-rewrite` v1** – `pathRewrite: { type: ReplaceFullPath, replaceFullPath: /connections }`
 - **`json-xml-mediator` v1** – `upstreamPayloadFormat: json`, `downsteamPayloadFormat: xml` (der `downsteam`-Schreibfehler ist kein Tippfehler – das ist der echte Parametername im Policy-Schema des Gateways)
 
-Angewendet mit `ap gateway apply --file uc2-api-xml.yaml` (Exit 0, „RestApi updated successfully“).
+Konsolidiert in `uc2-api.yaml` (früher separate Datei `uc2-api-xml.yaml`) – ein einziger `ap gateway apply --file uc2-api.yaml` legt die API vollständig an, inklusive dieser Route.
 
 | Test | Ergebnis |
 |---|---|

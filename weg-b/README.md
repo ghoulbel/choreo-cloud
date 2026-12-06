@@ -23,7 +23,7 @@ uc2/                    UC2 artifacts (see below)
 
 Artifacts in `uc2/` (this directory, credential-free):
 
-- `uc2-api.yaml` / `uc2-api-xml.yaml` – RestApi CRs: `jwt-auth` via DemoIssuer keyManager, `/connections` + `/locations`; XML variant adds request-rewrite `/connections-xml` → `/connections` + JSON→XML mediator
+- `uc2-api.yaml` – RestApi CR (einzige kanonische Datei): `jwt-auth` via DemoIssuer keyManager, `/connections` + `/locations` + `/connections-xml`; die XML-Route trägt auf Resource-Ebene `request-rewrite` → `/connections` + `json-xml-mediator`
 - `uc2-setup.sh` – keygen + `ap gateway apply`
 - `uc2-jwt.py` – RS256 demo JWT via openssl
 - `subscription-plan.yaml` – `Partner`, 60/Min, `stopOnQuotaReach: true`

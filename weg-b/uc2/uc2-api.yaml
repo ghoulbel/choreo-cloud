@@ -48,3 +48,17 @@ spec:
       path: /connections
     - method: OPTIONS
       path: /locations
+    - method: GET
+      path: /connections-xml
+      policies:
+        - name: request-rewrite
+          version: v1
+          params:
+            pathRewrite:
+              type: ReplaceFullPath
+              replaceFullPath: /connections
+        - name: json-xml-mediator
+          version: v1
+          params:
+            upstreamPayloadFormat: json
+            downsteamPayloadFormat: xml
