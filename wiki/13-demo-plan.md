@@ -51,7 +51,7 @@ In der Demo ist **Weg B der Lead** (self-hosted, `ap` CLI, OpenSearch-Logs – g
 | **Monitoring, verifiziert** | Weg B: eigene OpenSearch-Logs (401/200/429 echt nachweisbar) · Weg A: reproduzierbare 401/403/200/429 + Active-Deployment + Policies (Cloud-MVP hat keine Gateway-Logs) |
 | **Weg A (Konsole)** | In der Konsole anlegen, absichern, Build and Deploy, Publish – alles per Klick |
 | **SOAP via Interceptor** *(optional)* | Ein SOAP-Backend hinter einer REST-API, ohne Zusatzprodukt |
-| **Custom Policy** *(optional)* | Eigenes Gateway-Image mit eigener Policy – nur Weg B |
+| **Custom Policy** *(optional)* | Eigenes Gateway-Image mit eigener Policy – Weg B / Weg C |
 | **Weg B (eigenes Gateway + CLI)** | Dieselbe API als YAML im Repo, per `ap` ausgeliefert, kein Neustart |
 | **AI Gateway** *(optional)* | Ein Modellaufruf mit Token-Limit und Guardrail |
 | **Agent** *(optional)* | Ein Agent mit eigener Identität und Trace |

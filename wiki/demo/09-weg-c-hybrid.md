@@ -202,9 +202,15 @@ done
 
 Die 429-Entscheidung fällt **im Gateway** (basic-ratelimit) – ein Weg-B-typischer, gateway-lokaler Effekt, **kein** Partner-Plan/Entitlement der Cloud.
 
-### Policies am Gateway setzen (kein Policy-UI in der Konsole!)
+### Policies: gateway-seitig — oder Drag & Drop (UI-erstellte APIs)
 
-Die MVP-Konsole hat keinen Policy-Pfad: Create-Flow kennt kein Policy-Feld, das API-Detail hat keinen Policies-Tab, der Gateway-Tab *Policies* ist ein reiner Katalog-View (Name/Version/Type, kein Apply). Policy-Bindung geht nur gateway-seitig:
+Die Policy-Bindung hängt vom Erstellungsweg der API ab:
+
+- **Gateway-discovered APIs** (per CLI/PUT angelegt, wie die Probe): Konsole ist **read-only** — kein Policy-Feld im Create-Flow, keine Palette am API-Detail; Policy-Bindung nur gateway-seitig (PUT `/api/management/v1/rest-apis/{id}` bzw. `ap gateway apply`, siehe folgendes Beispiel).
+- **UI-erstellte APIs** (z. B. *Swiss Transport API*, *St. Gallen Weather*): **Develop → Policies** zeigt *Global policies* (applied to every resource) und *Resource policies*; *Available policies — Drag onto Global policies or a resource* listet den Policy Hub **inklusive Custom-Policies**. Verifiziert 2026-12-06: **Transform Payload Case** v1.0.0 *Custom* steht dort als erster Eintrag; *Global* zeigt JWT Auth + Subscription Validation; Drag & Drop ist erreichbar, ohne sie auf die API zu ziehen (nur gesichtet, nicht angewendet).
+- **Verfügbarkeit ≠ Wirksamkeit**: `transform-payload-case` ist im Org-Manifest und in der Palette sichtbar; durchsetzbar ist sie nur in Gateway-Images, die die Policy enthalten (unser ROG-Hybrid-Build, nicht das Cloud-Default-Gateway). Der konsistente Pfad wäre UI-API anlegen → auf das **Self-hosted**-Gateway deployen → Drag&Drop-Bindung → Aufruf über den Hybrid. **Nicht ausgeführt.**
+
+Anmerkung zur früheren Fassung dieses Absatzes: Die pauschale Aussage „die Konsole hat keinen Policy-Pfad“ war zu weit gefasst — sie gilt nur für gateway-discovered APIs; das API-Detail UI-erstellter APIs hat sehr wohl einen Policies-Editor.
 
 ```bash
 curl -s -X PUT http://localhost:19090/api/management/v1/rest-apis/hybrid-discovery-probe-v0.1 \

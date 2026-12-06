@@ -25,7 +25,7 @@ Kurzeinordnung: **Weg C** (Self-hosted Gateway auf eigener Infra, Choreo-Cloud a
 | `basic-ratelimit` **5/min** → Burst erzeugt **429** | belegt (gateway-lokal, kein Cloud-Effekt) |
 | `set-headers` greift (`x-hybrid-probe: gateway-discovered`) | belegt |
 | **Custom Policy** `transform-payload-case` v1.0.0 gebaut, **im Konsolen-Tab Policies** sichtbar; Manifest `localCount=13 totalCount=55` | belegt |
-| Policy-Bindung per PUT (kein Policy-UI in der Konsole) | belegt |
+| Policy-Bindung: gateway-discovered APIs per PUT/ap (Konsole read-only); **UI-erstellte APIs: Drag & Drop in Develop → Policies inkl. Custom-Palette (2026-12-06 verifiziert)** | belegt |
 | **Entitlement/Subscription-Verhalten am Weg-C-Gateway** (z.B. Weg-A-artiges 403) | **ungetestet** |
 | Observability-Profile (Jaeger/Grafana/Prometheus) im Hybrid-Stack | **ungetestet** (Profile nicht aktiv) |
 | Verhalten des Data-Plane bei **wegfallender Control Plane** (201→verpflichtend?) | **ungetestet** (Konstruktion: letzter Stand) |
@@ -44,7 +44,7 @@ Kurzeinordnung: **Weg C** (Self-hosted Gateway auf eigener Infra, Choreo-Cloud a
 | **API als Code / Git** | Native YAML-CRs (`ap gateway apply` / Management-REST), `git revert` als Rollback-Story | apictl + Projektstruktur; möglich, aber ceremoniel |
 | **Lifecycle-Management** | Kein Draft→PUBLISHED-Flow für gateway-discovered APIs (Konsole read-only) | Vollständiger Lifecycle im Publisher (Prototype/PUBLISHED/…) |
 | **Subscriptions / Entitlement** | Ungetestet am Weg-C-Gateway (Weg A zeigte 403; Weg B lokal ok) | Reif: KM-validierte Tokens, Subscription-Pläne |
-| **Policy-Bindung** | Nur gateway-seitig (PUT/ap); **kein Policy-UI** in der Konsole | Publisher-UI und apictl, umfangreichste Policy-Bibliothek |
+| **Policy-Bindung** | Gateway-discovered: PUT/ap (read-only); UI-erstellte APIs: Develop → Policies (Drag & Drop, inkl. Custom-Policies) | Publisher-UI und apictl, umfangreichste Policy-Bibliothek |
 | **Custom Policies** | Ja — filePath/gomodule in `build.yaml`, Image bauen (Builder-Falle: Go 1.26.5 vs. Module 1.26.10; 12 Hub-Module lokal vendoriert → erscheinen als *Custom*, nicht *Policy Hub*) | Ja — proprietär über Gateway-Image oder lokale Policy-JARs (Java) |
 | **Analytics / Insights** | Nur über eigene Profile (Prometheus/Jaeger/Grafana), **ungetestet**; Konsole zeigt Active-Status + Policy-Katalog | Integrierte Traffic-Analytics/Dashboards (OpenSearch-basiert) |
 | **Monetarisierung / Tiers** | Nein (MVP) | Ja (Subscription Plans, Monetization) |
@@ -87,7 +87,7 @@ Kurzeinordnung: **Weg C** (Self-hosted Gateway auf eigener Infra, Choreo-Cloud a
 
 1. **Trial endet 2026-12-31** – danach CP-Verbindungen nicht erneuert; Gateway bedient weiter mit letztem Stand, aber ohne Syncs.
 2. **Gateway-discovered APIs sind in der Konsole read-only** – Edit/Deploy/Promote laufen ausschliesslich über die Gateway-CLI/CRs.
-3. **Kein Policy-Management-UI** – Policies werden per PUT/ap auf das Gateway gebunden; der Konsolen-Tab *Policies* ist ein reiner Katalog-View.
+3. **Policy-UI nur für UI-erstellte APIs** – gateway-discovered APIs binden per PUT/ap (Konsole read-only); der Gateway-Tab *Policies* ist ein reiner Katalog-View. Für UI-erstellte APIs zeigt Develop → Policies *Global* (z. B. JWT Auth, Subscription Validation) und *Resource policies* mit Drag & Drop aus der Palette (Policy Hub + Custom-Policies, `Transform Payload Case` v1.0.0 sichtbar, 2026-12-06 verifiziert, nicht angewendet). Wirksamkeit von Custom-Policies nur in Gateway-Images, die sie enthalten (ROG-Hybrid-Build) — auf dem Cloud-Default-Gateway ungetestet.
 4. **Entitlement-validierung am Weg-C-Gateway nicht bewiesen** – Weg-A-Entitlement der Cloud ist ein separat bekannter Defekt (403); Weg B war lokal erfolgreich; Weg C wurde nicht mit Subscription-Keys getestet.
 5. **`localhost:18443` registriert** – nur vom Demo-Host erreichbar; ein reales Deployment braucht eine echte Hostname/TLS-Resolution.
 6. **Builder-Falle**: Policy-Module mit `go 1.26.10` scheitern am Go 1.26.5 des `gateway-builder:1.2.0`; Workaround: filePath-Vendoring (12 Hub-Module → erscheinen als *Custom*).
