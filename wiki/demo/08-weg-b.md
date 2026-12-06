@@ -492,7 +492,7 @@ Nach dem `apply` zeigt die Route für wenige Sekunden 404, bis der Router re-syn
 
 ## API Portal and MCP Hub 1.0.0
 
-Das Standalone-Portal (separat vom Gateway) zeigt, was ein Konsument sieht. Es wird **nicht** von der Cloud-URI geöffnet – es ist eine eigene GitOps-Pipeline. Wie bei UC1 gilt: jeder Schritt nennt *was*, *wie* und woran du erkennst, dass es geklappt hat. Wichtig vorab: **Es gibt keinen Gateway→Portal-Sync.** Jede API muss einzeln ins Portal publiziert werden – deshalb zeigt der Katalog aktuell nur UC2 (`transport-api-v1.0`), UC1 (`open-meteo-api-v1.0`) wurde nie publiziert.
+Das Standalone-Portal (separat vom Gateway) zeigt, was ein Konsument sieht. Es wird **nicht** von der Cloud-URI geöffnet – es ist eine eigene GitOps-Pipeline. Wie bei UC1 gilt: jeder Schritt nennt *was*, *wie* und woran du erkennst, dass es geklappt hat. Wichtig vorab: **Es gibt keinen Gateway→Portal-Sync.** Jede API muss einzeln ins Portal publiziert werden – der Katalog zeigt genau die explizit publizierten APIs (aktuell UC2 `transport-api-v1.0` und UC1 `open-meteo-api-v1.0`, beide `PUBLISHED`).
 
 ### 1. Portal aufsetzen
 
@@ -573,14 +573,14 @@ Erwartet: `count` erhöht, Eintrag mit `status: PUBLISHED`. (Optional UI-Check: 
 ### 5. Aktualisieren und Entfernen
 
 - **Metadata-only `PUT`** auf dieselbe API – so wurde am 07.12.2026 die Auth-Zeile (RS256 JWT + Subscription-Key, Partner 60/min) in die Beschreibung ergänzt (HTTP 200), ohne die Spec anzufassen.
-- **`DELETE`** per REST auf die API-Ressource – so wurde am 07.12.2026 das mitgelieferte Sample `reading-list-api v1.0` entfernt (Katalog wieder count 1, nur `transport-api-v1.0`).
+- **`DELETE`** per REST auf die API-Ressource – so wurde am 07.12.2026 das mitgelieferte Sample `reading-list-api v1.0` entfernt (Katalog ohne Sample; aktuell count 2: UC1 + UC2).
 
 ### 6. Verifiziert und ehrlich offen
 
-- UC2 als **transport-api-v1.0** publiziert am 05.12.2026 (`201`, `PUBLISHED`); Katalog-Stand 07.12.2026: count 1 (Sample entfernt).
+- UC2 als **transport-api-v1.0** publiziert am 05.12.2026 (`201`, `PUBLISHED`); UC1 als **open-meteo-api-v1.0** publiziert am 06.12.2026 (`201`, `PUBLISHED`). Katalog-Stand (live geprüft): **count 2, beide `PUBLISHED`**; das Sample `reading-list-api` wurde am 07.12.2026 per `DELETE` entfernt.
 - `definition.yaml` und `api.yaml` liegen nur auf dem Demo-Rechner unter `api-portal/uc2-portal/` – nicht im Repo.
 - **Nicht abschliessend verifiziert:** die Tile-Anzeige im Browser (bestätigt ist der API-Status über die REST-API); ebenso wenig ein End-to-End-Call des Konsumenten über das Portal.
-- UC1 (`open-meteo-api-v1.0`) ist im Gateway deployed, aber **nie im Portal publiziert** – wer sie zeigen will, wiederholt Schritt 2–4 mit Open-Meteo-Dateien.
+- UC1 (`open-meteo-api-v1.0`) ist im Gateway deployed **und** seit 06.12.2026 im Portal publiziert (Artefakte `api-portal/uc1-portal/`, nur auf dem Demo-Rechner).
 
 ## Wichtige Lektionen aus UC1 und UC2
 
@@ -607,13 +607,13 @@ Dieser Block trennt **belegt** von **offen** (in der Tradition von Unterseite 07
 - UC2: RestApi `swiss-transport-api-v1.0` deployed; `jwt-auth` + `subscription-validation`; `Partner`-Plan (60/Min) aktiv; Subscription aktiv.
 - UC2-Testfolge: kein Credential 401 · nur Bearer 403 · Bearer + Subscription-Key 200 · ungültiger Key 403 · `/locations?query=` 200.
 - `/connections-xml`: `request-rewrite` (ReplaceFullPath → `/connections`) + `json-xml-mediator` (JSON→XML) – Antwort **200 `application/xml`**.
-- API Portal 1.0.0 installiert und gesund (`:9243/health` → ok); UC2 publiziert (API-bestätigt `PUBLISHED`); Sample entfernt (07.12.2026, count 1)
+- API Portal 1.0.0 installiert und gesund (`:9243/health` → ok); UC2 publiziert (05.12.2026) und UC1 publiziert (06.12.2026) – beide API-bestätigt `PUBLISHED`; Sample entfernt (07.12.2026); Katalog count 2
 - Registration des Gateways in Cloud (EU): am 06.12.2026 getestet – Gateway stand auf *Active* (06.12.2026); Artefakt-Push der UC1/UC2-RestApis vom Control Plane abgelehnt (fehlende `gateway.api-platform.wso2.com/project-id`-Annotation); Sichtbarkeit/Read-only in der Konsole nicht verifiziert; weiterhin keine Cloud-Logs. Am 07.12.2026 wieder **getrennt**: Kontrollplane-Einträge im Gateway-Setup entfernt, Gateway danach sauber gesund, Konsole zeigt keine Gateways mehr, Registrierungs-Token gelöscht. Weg B läuft seither eigenständig.
 
 ### Offen / nicht bewiesen
 
 - 429 für den `Partner`-Plan (60/Min) nie durchgespielt.
-- Der `reading-list-api-v1.0`-Sample wurde am 07.12.2026 per REST-`DELETE` aus dem Katalog entfernt (count 1, nur `transport-api-v1.0`).
+- Der `reading-list-api-v1.0`-Sample wurde am 07.12.2026 per REST-`DELETE` aus dem Katalog entfernt (Katalog ohne Sample; aktuell count 2: UC1 + UC2).
 - UC2-Demo-Schlüsselpaar wurde im Verlauf des Abends per Ausgabe offen gelegt (siehe interne Notizen) – Rotation nach der Demo einplanen.
 - XML-Beat: XML-Payload nur bis ~12 KB gesehen; grosse Dokumente ungetestet.
 - Portal-View nicht browser-seitig Ende-zu-Ende abgenommen (API-Status bestätigt).
