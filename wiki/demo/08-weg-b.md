@@ -276,6 +276,15 @@ Cloud-Verhalten. Nach 60 s ist das Fenster wieder frei. Das Limit gilt pro API (
 - Jaeger zeigt Services `router` und `policy-engine`, Spans u. a. `policy.request.api-key-auth`, `policy.request.basic-ratelimit`
 - Eingehendes W3C-`traceparent` wird übernommen
 
+**Tracing per curl nachweisen** (**06/07.12.2026** live verifiziert):
+
+- **Step 1 – Traceparent erzeugen:** `TRACE_ID=$(openssl rand -hex 16)` (32 Hex), `SPAN_ID=$(openssl rand -hex 8)` (16 Hex), `TRACEPARENT="00-${TRACE_ID}-${SPAN_ID}-01"` — `00` = Version, `01` = sampled.
+- **Step 2 – Request senden:** `curl -sk -H "traceparent: $TRACEPARENT" -H "API-Key: <plaintext>" "https://localhost:8443/open-meteo/v1.0/forecast?latitude=47.42&longitude=9.37&current_weather=true" -w "\nHTTP:%{http_code}\n"` — ein 401 (kein Key) deckt bereits die Policy-Kette ab; `-w` zeigt nur den Status, nicht den Body.
+- **Kurz warten (2–5 s):** der `[tracing]`-Block in `configs/config.toml` exportiert via otel-collector (`:4317`) mit `batch_timeout = "1s"`, `insecure = true`.
+- **Step 3 – Lookup:** Browser Jaeger `:16686` (remote nur per SSH-Tunnel `ssh -L 16686:localhost:16686 <demo-host>`), oder HTTP API `curl -s http://localhost:16686/api/traces/$TRACE_ID`. Ebenso `curl -s http://localhost:16686/api/services` (listet `policy-engine`, `router`) und `curl -s "http://localhost:16686/api/traces?service=router&limit=5"`.
+- **Was auftaucht** (live 2026-12-07, 401 ohne Key — Trace-ID `9aec5457fa663efb7b6df8e6218201d6`): genau 4 Spans, alle `policy-engine`: `external_processing.process`, `policy.request.wso2_apip_sys_analytics`, `policy.request.api-key-auth`, `external_processing.process_request_headers`. **Pfade via 401 short-circuit:** Router-Spans entstehen erst mit gültigem Key (belegt 05.12.2026: Services `router` und `policy-engine`) — auf dem 07.12.2026-Lauf waren keine Router-Spans zu sehen.
+- Ein `traceparent`-Header pro Curl — nichts weiter nötig; die Demo kann die komplette Policy-Kette als Spans zeigen.
+
 ## Use Case 2 – Swiss Transport API (komplex)
 
 ### 1. RestApi anlegen
@@ -411,7 +420,7 @@ Dieser Block trennt **belegt** von **offen** (in der Tradition von Unterseite 07
 
 - UC1: Gateway entpackt, `setup.sh`, `ap gateway health` → healthy; Open-Meteo als RestApi unter `/open-meteo/$version`; Policies `api-key-auth` + `basic-ratelimit`; ohne Key 401, mit Key 200, vier Aufrufe → 429.
 - Logging: JSON-Format für Router-/Policy-Engine-/Controller-Logs; OpenSearch Dashboards :5601; Data View `gateway-logs-*` (frischer Bestand ab 06.12.2026; Zugriffszeilen liegen im Feld `log`, u. a. mit `401` / `200` / `429`).
-- Tracing: Jaeger mit `router` und `policy-engine`, Spans pro Policy, `traceparent` übernommen.
+- Tracing: Jaeger mit `router` und `policy-engine`, Spans pro Policy, `traceparent` übernommen — **live nachgestellt 07.12.2026** (Trace per openssl, Lookup via `/api/traces/<id>`; 401-Pfad: 4 Spans `policy-engine`).
 - UC2: RestApi `swiss-transport-api-v1.0` deployed; `jwt-auth` + `subscription-validation`; `Partner`-Plan (60/Min) aktiv; Subscription aktiv.
 - UC2-Testfolge: kein Credential 401 · nur Bearer 403 · Bearer + Subscription-Key 200 · ungültiger Key 403 · `/locations?query=` 200.
 - `/connections-xml`: `request-rewrite` (ReplaceFullPath → `/connections`) + `json-xml-mediator` (JSON→XML) – Antwort **200 `application/xml`**.
