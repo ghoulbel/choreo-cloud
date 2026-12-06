@@ -83,6 +83,26 @@ Kurzeinordnung: **Weg C** (Self-hosted Gateway auf eigener Infra, Choreo-Cloud a
 | Selbst-Betrieb | nein | vollständig | Gateway ja, CP nein | vollständig |
 | State heute | MVP, UC2-403-Defekt | production-nah | MVP, ungetestete Punkte | GA |
 
+## Best of both worlds – ehrlich
+
+Die kompakte Antwort auf «Hab ich mit Weg C das Beste aus beiden Welten?» — ja, mit expliziten Einschränkungen.
+
+**Was Weg C in sich vereint**
+
+- **UI-Sichtbarkeit**: Konsole → Gateways → Self-hosted → «ROG Hybrid Demo» zeigt Active/Connected-Status, Umgebung (`development`), den Policies-Katalog (54, davon Custom-Policy `transform-payload-case`) und den Deployment-Status der APIs — ohne die APIs in der Cloud zu hosten.
+- **CLI-/GitOps-Ansatz**: deklarative RestApi-CRs, `ap gateway apply` oder Management-REST; sitzt in jeder Pipeline. Per-Commit-Trigger muss man selbst verdrahten — `git commit` triggert für gateway-discovered APIs nichts (`import-gateway-artifacts`-Re-Push bewiesen, `success=1`).
+- **Custom Policies**: Builder-Flow verifiziert (`basic-ratelimit` enforced, `x-ratelimit-limit: 5`, Burst → `429`); `transform-payload-case` v1.0.0 in der Custom-Palette; UI-erstellte APIs können Custom Policies per Drag & Drop in Develop → Policies einbinden (2026-12-06 gesichtet, nicht angewendet).
+- **Hybride Selbsthoheit**: Traffic läuft über Envoy on ROG; die Cloud ist Registry/Control Plane (ausgehende WebSocket-Verbindung) — kein Private Hosting der Daten, aber lokale Enforcement-Kontrolle.
+
+**Was negativ ist / was Weg C nicht (oder noch nicht) hat**
+
+- **Gateway-discovered APIs sind read-only in der Konsole** — Operationen materialisieren sich nicht («No available resources»), kein Policy-UI, kein Deploy-Button; Policies nur gateway-seitig (PUT/`ap`).
+- **Custom Policies sind image-gebunden** — das Image lebt nur im Hybrid-Build; Cloud-Default ungetestet, Enforcement dort offen.
+- **MVP-Grenzen**: keine Monetarisierung/Tiers, kein Threat Protection, kein voller Subscription-Flow-UI; `429` ist gateway-lokal — kein APIM-4.7-Ersatz, sondern die neue Schiene (API Platform v1.2).
+- **Selbstbetrieb**: TLS, Restarts, Image-Pins nach Builder (Go ≥ 1.26.10; 12 Hub-Module mussten vendoriert werden → erscheinen als *Custom*).
+- **Ungetestete Felder**: Entitlement/403 am Hybrid-Gateway, Verhalten bei Control-Plane-Ausfall, Observability-Profile ungetestet.
+- **Trial endet 2026-12-31**; der beim manuellen Push verwendete PAT ist exponiert — Rotation offen.
+
 ## Grenzen und ehrliche Caveats (Weg C)
 
 1. **Trial endet 2026-12-31** – danach CP-Verbindungen nicht erneuert; Gateway bedient weiter mit letztem Stand, aber ohne Syncs.
