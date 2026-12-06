@@ -158,8 +158,117 @@ Cloud-Verhalten. Nach 60 s ist das Fenster wieder frei. Das Limit gilt pro API (
 
 - `configs/config.toml`: `format = "json"` für `[router.access_logs]`, `[policy_engine.logging]`, `[controller.logging]`
 - `docker compose --profile logging up -d` → **OpenSearch Dashboards :5601**
-- Index `gateway-logs-<datum>`, echte Zugriffszeilen mit `respCd` **401 / 200 / 429**, Komponente `gateway-runtime` (05.12.2026 verifiziert)
+- Data View `gateway-logs-*` (Timestamp `@timestamp`) angelegt 06.12.2026; Index `gateway-logs-YYYY.MM.DD` (frischer Bestand ab 06.12.2026; ca. 137k Zugriffszeilen am 06.12.2026); echte Zugriffszeilen im Feld `log` (u. a. `401` / `200` / `429`); Komponente `gateway-runtime`
 - **Problem tracked (06.12.2026):** Fluent Bit ohne Offset-DB → doppelte Re-ingestation des Docker-Backlog bei jedem (Re)Start (~250 Mio. Duplikat-Docs), OOM der OpenSearch (512m → 1g → 2g Heap). Fix: `DB /fluent-bit/state/flb_tail.db`, Volume `fluent-bit-db`, `Ignore_Older 1h`, `trace_output Off`; beide Indizes gelöscht, frischer Bestand ab 06.12.2026.
+- **Data View anlegen** in Dashboards :5601: Stack Management → Data views → Create data view → Name `gateway-logs-*`, Timestamp `@timestamp` → Create. Dann Discover → Zeitraum z. B. `Last 24 hours` → Suche im Feld `log` (z. B. `401`, `"GET /open-meteo"`); Komponente filtern, z. B. `component : *gateway-runtime*`. Von aussen nur per SSH-Tunnel: `ssh -L 5601:localhost:5601 <demo-host>`.
+- **Data View per API anlegen** (ohne Browser; so beim Erst-Setup 06.12.2026 gemacht). Auf dem Demo-Gateway:
+
+  ```sh
+  curl -sS -X POST "http://localhost:5601/api/saved_objects/index-pattern" \
+    -H "osd-xsrf: true" -H "Content-Type: application/json" \
+    -d '{"attributes":{"title":"gateway-logs-*","timeFieldName":"@timestamp","name":"gateway-logs-*"}}'
+  ```
+
+  Antwort enthält `"type":"index-pattern"` und eine `id`. Prüfen (HTTP 200 heisst: Data View existiert):
+
+  ```sh
+  curl -sS "http://localhost:5601/api/saved_objects/index-pattern/<id>"
+  ```
+
+  Am 06.12.2026 auf dem Demo-Gateway mit genau diesen Befehlen angelegt; `gateway-logs-2026.12.06` enthielt danach ~137k Zugriffszeilen. Wichtig: Zugriffszeilen stehen im Feld `log` (Text), nicht in einem numerischen `respCd` — es gibt kein `respCd`-Feld.
+- **Demo-Dashboard „Weg B — API Platform Demo“** (angelegt 07.12.2026, Dashboard-ID `5ca76090-f18a-11f1-9da7-854e0e85a744`): zeigt die Zugriffszahlen der letzten 24 h – drei Metric-Panels (`Weg B 401 (letzte 24h)`, `Weg B 200 (letzte 24h)`, `Weg B 429 (letzte 24h)`; Lucene-Abfragen `log:401` / `log:200` / `log:429`, Count-Aggregation) sowie ein Liniendiagramm „Weg B Requests nach Zeit“ (Count + `date_histogram` auf `@timestamp`). In OpenSearch Dashboards: App **Dashboards** → suchen/wählen „Weg B — API Platform Demo“. Hinweis: Dashboards cached die Navigation – ein bereits offenes Browser-Fenster zeigt das neue Dashboard nicht, ein Reload ist nötig. Von aussen nur per SSH-Tunnel: `ssh -L 5601:localhost:5601 <demo-host>` — niemals per LAN-IP.
+- **Dashboard per API erstellt** (07.12.2026): pro Panel ein `POST /api/saved_objects/visualization` (drei Metric-Panels + Liniendiagramm), danach ein `POST /api/saved_objects/dashboard` mit `references` und PanelsJSON-Grid (obere Reihe 3 × Metric, Liniendiagramm darunter; `useMargins: true`). Durchgeführt via `python3` + `urllib` auf dem Demo-Gateway – keine Credentials im Repo. Die Zählung der Zugriffszeilen nutzt das Textfeld `log` (z. B. `log:401`) — es gibt kein `respCd`-Feld.
+- **Weg B Demo-Dashboard per API nachbauen** (07.12.2026; so entstanden die Live-Objekte — dieser Block ist der Nachbau-Plan und dokumentiert, wie sie erstellt wurden; keine erneute Ausführung auf dem Demo-Rechner):
+  - Voraussetzungen: OpenSearch Dashboards `:5601` erreichbar (lokal oder via SSH-Tunnel `ssh -L 5601:localhost:5601 ghoulbel@<demo-host>`); Data View `gateway-logs-*` vorhanden (Zeitstempel-Feld `@timestamp`; die am 06.12.2026 angelegte Data View hat die ID `d93af7d0-f189-11f1-9da7-854e0e85a744` — auf anderen Maschinen eigene ID verwenden; anlegen siehe vorheriger Block).
+  - Alle Schritte sind reine `saved_objects`-POSTs gegen `http://localhost:5601` mit Header `osd-xsrf: true`; kein Browser nötig — ein schlichtes python3+urllib-Skript genügt.
+  - Aufruf (auf dem Demo-Gateway oder lokal via Tunnel):
+
+    ```sh
+    python3 create_weg_b_dashboard.py
+    ```
+
+    Speichere das Skript als `create_weg_b_dashboard.py`. Das Skript prüft zuerst die Data View und bricht laut mit `Data View nicht gefunden …` ab, falls sie fehlt:
+
+    ```python3
+    #!/usr/bin/env python3
+    import json, sys, urllib.request
+
+    BASE = "http://localhost:5601"
+    IPID = "d93af7d0-f189-11f1-9da7-854e0e85a744"  # Data View gateway-logs-*
+
+    def api(method, path, payload=None):
+        data = json.dumps(payload).encode() if payload is not None else None
+        req = urllib.request.Request(BASE + path, data=data, method=method,
+            headers={"osd-xsrf": "true", "Content-Type": "application/json"})
+        with urllib.request.urlopen(req) as r:
+            return json.loads(r.read())
+
+    try:  # Data View muss existieren, sonst laut abbrechen
+        api("GET", f"/api/saved_objects/index-pattern/{IPID}")
+    except Exception:
+        sys.exit("Data View nicht gefunden …")
+
+    def vis(title, vtype, query, aggs, params):
+        vis_state = {"title": title, "type": vtype, "aggs": aggs, "params": params}
+        search = {"index": IPID,
+                  "query": {"language": "lucene", "query": query},
+                  "filter": []}
+        return {"attributes": {
+            "title": title,
+            "visState": json.dumps(vis_state),
+            "uiStateJSON": "{}",
+            "description": "",
+            "version": 1,
+            "kibanaSavedObjectMeta": {"searchSourceJSON": json.dumps(search)}},
+            "references": [{"name": "kibanaSavedObjectMeta.searchSourceJSON.index",
+                            "type": "index-pattern", "id": IPID}]}
+
+    COUNT = {"id": "1", "enabled": True, "type": "count", "schema": "metric", "params": {}}
+    METRIC = {"type": "metric", "addTooltip": True, "addLegend": False,
+              "metric": {"percent": True}}
+    ids = []
+    for code in ("401", "200", "429"):
+        title = f"Weg B {code} (letzte 24h)"
+        out = api("POST", "/api/saved_objects/visualization",
+                  vis(title, "metric", f"log:{code}", [COUNT], METRIC))
+        ids.append(out["id"])
+
+    line_aggs = [COUNT,
+        {"id": "2", "enabled": True, "type": "date_histogram", "schema": "segment",
+         "params": {"field": "@timestamp", "min_doc_count": 0,
+                    "interval": "auto", "customLabel": "Zeit"}}]
+    line_params = {"type": "line", "addTooltip": True, "addLegend": False}
+    out = api("POST", "/api/saved_objects/visualization",
+              vis("Weg B Requests nach Zeit", "line", "*", line_aggs, line_params))
+    ids.append(out["id"])
+
+    grid = [
+        {"version": "8.11.0", "panelIndex": "1", "gridData": {"x": 0, "y": 0, "w": 16, "h": 8, "i": "1"}, "panelRefName": "panel_1"},
+        {"version": "8.11.0", "panelIndex": "2", "gridData": {"x": 16, "y": 0, "w": 16, "h": 8, "i": "2"}, "panelRefName": "panel_2"},
+        {"version": "8.11.0", "panelIndex": "3", "gridData": {"x": 32, "y": 0, "w": 16, "h": 8, "i": "3"}, "panelRefName": "panel_3"},
+        {"version": "8.11.0", "panelIndex": "4", "gridData": {"x": 0, "y": 8, "w": 48, "h": 14, "i": "4"}, "panelRefName": "panel_4"}]
+    dash = api("POST", "/api/saved_objects/dashboard", {"attributes": {
+        "title": "Weg B — API Platform Demo",
+        "description": "Zugriffszahlen und Request-Rate des Weg-B-Gateways",
+        "panelsJSON": json.dumps(grid),
+        "optionsJSON": "{\"useMargins\":true,\"hidePanelTitles\":false}",
+        "timeRestore": False, "version": 1},
+        "references": [{"name": f"panel_{i + 1}", "type": "visualization", "id": vid}
+                       for i, vid in enumerate(ids)]})
+    print("visualization ids:", ids)
+    print("dashboard id:", dash["id"])
+    ```
+
+    Die Visualisierungen matchen das Textfeld `log` der Zugriffszeilen (Lucene, z. B. `log:401` — Substring-/Term-Treffer auf analysiertem Text), nicht ein numerisches Statusfeld. Die Metric-Panels nutzen eine `count`-Aggregation; das Liniendiagramm `Weg B Requests nach Zeit` zählt mit `date_histogram` auf `@timestamp`. Das Skript druckt die vier Visualization-IDs und die Dashboard-ID aus (IDs unterscheiden sich bei jedem Lauf).
+  - Verifikation:
+    - `curl -sS http://localhost:5601/api/saved_objects/dashboard/<id>` → HTTP 200, `panelsJSON` enthält 4 Panels;
+    - `curl -sS http://localhost:5601/api/saved_objects/visualization/<id>` → HTTP 200 (pro Visualization, n=4);
+    - Dashboard öffnen via `http://localhost:5601/app/dashboards#/view/<id>`; bereits offene SPA-Tabs laden den alten Stand — hart reloaden (F5 / Strg+R); von aussen nur via SSH-Tunnel.
+  - Cleanup/Rollback:
+    - `curl -sS -X DELETE -H "osd-xsrf: true" http://localhost:5601/api/saved_objects/dashboard/<id>` → HTTP 200 oder 204;
+    - `curl -sS -X DELETE -H "osd-xsrf: true" http://localhost:5601/api/saved_objects/visualization/<id>` (n=4) → HTTP 200 oder 204;
+    - Erneuter Lauf erzeugt neue IDs (kein Idempotenz-Schutz, keine Duplikat-Erkennung) — bei einem Re-Run vorher die alten Objekte löschen.
+  - **Erwartungen korrigieren:** Es gibt kein `respCd`-Feld — die Zählungen sind Term-Treffer (`log:401` etc.) auf dem Textfeld `log` des Index `gateway-logs-*`; die Zahlen können deshalb höher sein als echte 401-Antworten.
 
 ### 5. Tracing (verifiziert 05.12.2026)
 
@@ -301,7 +410,7 @@ Dieser Block trennt **belegt** von **offen** (in der Tradition von Unterseite 07
 ### Verifiziert (echte Läufe gegen das Demo-Gateway)
 
 - UC1: Gateway entpackt, `setup.sh`, `ap gateway health` → healthy; Open-Meteo als RestApi unter `/open-meteo/$version`; Policies `api-key-auth` + `basic-ratelimit`; ohne Key 401, mit Key 200, vier Aufrufe → 429.
-- Logging: JSON-Format für Router-/Policy-Engine-/Controller-Logs; OpenSearch Dashboards :5601; Index `gateway-logs-2026.12.05` mit echten `respCd` 401/200/429.
+- Logging: JSON-Format für Router-/Policy-Engine-/Controller-Logs; OpenSearch Dashboards :5601; Data View `gateway-logs-*` (frischer Bestand ab 06.12.2026; Zugriffszeilen liegen im Feld `log`, u. a. mit `401` / `200` / `429`).
 - Tracing: Jaeger mit `router` und `policy-engine`, Spans pro Policy, `traceparent` übernommen.
 - UC2: RestApi `swiss-transport-api-v1.0` deployed; `jwt-auth` + `subscription-validation`; `Partner`-Plan (60/Min) aktiv; Subscription aktiv.
 - UC2-Testfolge: kein Credential 401 · nur Bearer 403 · Bearer + Subscription-Key 200 · ungültiger Key 403 · `/locations?query=` 200.
