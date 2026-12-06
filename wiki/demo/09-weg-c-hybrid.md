@@ -302,6 +302,28 @@ docker compose logs gateway-controller | grep -E "build-manifest|manifest to con
 
 **Builder-Falle (mit Workaround):** `gateway-builder:1.2.0` enthält **Go 1.26.5**; 12 offizielle Policy-Module verlangen `go 1.26.10` → 30-s-Timeout im Builder (`exit status 10`). Das `ap --fetch-timeout`-Flag wird fälschlich an den Builder durchgereicht (`exit status 2`). Netzwerk ist nicht die Ursache (curl → proxy.golang.org: 200 in 0.3 s). Workaround: die betroffenen Module als lokale filePath-Policies mit gepatchter `go`-Zeile (`go 1.26.5`) vendorieren. Folge: sie erscheinen als **Custom** statt *Policy Hub* – funktional identisch, aber ehrlicherweise so benennen.
 
+## Architektur: Control Plane vs. Data Plane – und was ein Commit triggert
+
+**Getrennt, aber live gekoppelt:**
+
+- **Control Plane (CP)** = Choreo Cloud (`api.eu.cloud.choreolabs.com`): Registry, Projekte, Deploy-Orchestrierung, Policy-Manifest, Portal-Ingestion. Sie bedient **keinen** Traffic.
+- **Data Plane (DP)** = das self-hosted Gateway auf dem Demo-Host (Envoy-Runtime, `https://localhost:18443`): bedient Client ↔ Gateway ↔ Upstream direkt, ohne CP auf dem Datenpfad.
+- **Verbindung = vom DP ausgehend**: Der Gateway-Controller baut eine **ausgehende WebSocket-Verbindung** zur CP (`wss://…/gateways/connect`). Keine eingehenden Ports am Host nötig. Verifiziert: `from=disconnected to=connecting` → `to=connected`.
+- **Konsequenz**: CP nicht erreichbar ⇒ DP bedient mit dem letzten Konfigurationsstand weiter; neue Deploys, Sync und Re-Registrierung brauchen die CP. (Das Design-Verhalten „DP läuft bei CP-Ausfall weiter“ ist hier **nicht explizit gemessen**; beobachtet wurde das Startup-Verhalten: ohne Handshake fataler Controller-Exit.)
+
+**Was triggert ein `git commit`?** – Für diese RestApis: **nichts.**
+
+- Es ist kein Git-Repo mit Choreo verbunden, es existiert kein Deployment Track, kein Webhook – unsere APIs sind **gateway-discovered** (Push per CLI/Management-REST). Ein Commit ist ein No-op für diese APIs.
+- Choreo triggert aus Git nur **Komponenten** (Service/Web/Task) mit angebundenem Repo: Seite *Build* → **Auto Build on Commit**; *Deployment Tracks* branch-gebunden, **PR-Merge triggert Dev-Deploy** (Doku: `choreo-concepts/ci-cd`, `choreo-concepts/deployment-tracks`).
+- **BYOI / External CI**: Ein Deploy lässt sich per HTTPS-POST an einen component-gebundenen Webhook auslösen (DevOps → External CI → *Manage Tokens*; laut Doku BYOI nur auf **Private Data Planes**). Betrifft Container-Images – **niemals** RestApi-CRs; es gibt keinen Webhook, der ein `rest-apis`-YAML aus git rollen würde.
+
+**GitOps – was fehlt, was geht:**
+
+- **Heute**: manuelles `ap gateway apply` bzw. Management-REST (`POST http://localhost:19090/api/management/v1/rest-apis`, Schritt 6).
+- **GitOps-fähig**: Die RestApi-CRs sind YAML und commitbar. Pipeline-Skizze: GitHub Action → on push → `ap gateway apply -f apis/` gegen den Hybrid-Gateway (Admin-Basic-Auth als CI-Secret) → das Gateway re-pushed an die CP (`import-gateway-artifacts`, `success=1` heute bewiesen) → die Konsole zeigt den neuen Stand read-only an.
+- **Nicht eingebaut**: „git push → CP deployed RestApi-CRs auf deinen self-hosted Gateway“ existiert so nicht; Gateway-Artefakte haben keinen Choreo-Trigger. Die Choreo-Deploy-Automatik (Auto Build on Commit / Deployment Tracks / Webhooks) deckt nur Choreo-Komponenten ab.
+- Status: **GitOps-fähig, aber nicht verdrahtet und nicht getestet** – Pipeline und CI-Secret wären die fehlenden Bausteine.
+
 ## Teardown / Reset
 
 ```bash
