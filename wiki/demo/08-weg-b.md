@@ -87,6 +87,8 @@ ap gateway health     # → healthy
 Alle Befehle ab Repo-Root (`~/Documents/choreo-cloud`); Pfade in anderen
 Verzeichnissen entsprechend anpassen.
 
+> **Hinweis:** `ap` versteht kein OpenAPI/Swagger – es gibt keinen OpenAPI-Import und keine automatische Synchronisation. Der Weg-B-Gateway konsumiert nur `kind: RestApi`-YAML (angewendet via `ap gateway apply --file`). Die OpenAPI-Spec bleibt der Konsumenten-Vertrag bzw. die Doku und wird vom Gateway nicht geladen. Sie bleibt z. B. unter `demo/uc1-weather/openapi.yaml` im Repo; bei Änderungen muss die `operations:`-Liste in der RestApi manuell nachgezogen werden (keine Spec-Validierung).
+
 `RestApi` unter `/open-meteo/$version`, Upstream `https://api.open-meteo.com/v1`:
 
 ```sh
