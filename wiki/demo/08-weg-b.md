@@ -492,9 +492,9 @@ Nach dem `apply` zeigt die Route für wenige Sekunden 404, bis der Router re-syn
 
 ## API Portal and MCP Hub 1.0.0
 
-Das Standalone-Portal (separat vom Gateway) zeigt, was ein Konsument sieht. Es wird **nicht** von der Cloud-URI geöffnet – es ist eine eigene GitOps-Pipeline.
+Das Standalone-Portal (separat vom Gateway) zeigt, was ein Konsument sieht. Es wird **nicht** von der Cloud-URI geöffnet – es ist eine eigene GitOps-Pipeline. Wie bei UC1 gilt: jeder Schritt nennt *was*, *wie* und woran du erkennst, dass es geklappt hat. Wichtig vorab: **Es gibt keinen Gateway→Portal-Sync.** Jede API muss einzeln ins Portal publiziert werden – deshalb zeigt der Katalog aktuell nur UC2 (`transport-api-v1.0`), UC1 (`open-meteo-api-v1.0`) wurde nie publiziert.
 
-### 1. Installation
+### 1. Portal aufsetzen
 
 ```sh
 curl -sLO https://github.com/wso2/api-platform/releases/download/api-portal%2Fv1.0.0/wso2apip-api-portal-1.0.0.zip
@@ -514,27 +514,73 @@ docker compose up -d
 - **Images = wie es läuft. ZIP = wie WSO2 das vorbereitet** – und der einzig von den Docs vorgesehene Quickstart-Pfad.
 - Für Production heisst dasselbe: dieselben Images auf einer VM oder in Kubernetes (Deployment-Guides der Docs), dazu echte Zertifikate und OIDC statt Basic Auth. Eine selbst gestrickte Compose-Datei gegen die GHCR-Tags funktioniert technisch, ist aber von den Docs nicht vorgesehen.
 
-### 2. Publish (GitOps-Flow)
+### 2. Eigene API ins Portal aufnehmen (Schritt für Schritt)
+
+Ablage der Dateien: `~/Documents/choreo-weg-b/api-portal/<name>/` (bewusst ausserhalb des Repos). Vorlage ist das verifizierte `uc2-portal/` (UC2). Pro API brauchst du **zwei** Dateien:
+
+**a) `api.yaml` – Portal-Metadaten** (was im Katalog/Tile steht):
+
+```yaml
+apiVersion: api-portal.api-platform.wso2.com/v1
+kind: RestApi
+metadata:
+  name: transport-api-v1.0          # Referenzname im Katalog
+spec:
+  type: REST
+  displayName: Swiss Transport API
+  version: v1.0
+  description: "…Auth: RS256 JWT (iss DemoIssuer) + Subscription-Key (Partner plan 60/min)."
+  status: PUBLISHED
+  referenceID: transport-api-v1.0
+  tags: [uc2, swiss-transport, demo]
+  labels: [default]
+  agentVisibility: VISIBLE
+  businessInformation:
+    businessOwner: UC2 Demo
+    businessOwnerEmail: uc2-demo@example.com
+    technicalOwner: UC2 Demo
+    technicalOwnerEmail: uc2-demo@example.com
+  endpoints:
+    sandboxUrl: http://<gateway-router>:8380/transports/v1.0
+    productionUrl: http://<gateway-router>:8380/transports/v1.0
+```
+
+Hinweis: `endpoints.*Url` zeigen auf den **Router des Gateways** (Port 8380). Für den Demo-Aufbau ist der interne Router-Pfad gesetzt; ausserhalb dieses Setups ist das ein Katalogeintrag, keine öffentliche URL.
+
+**b) `definition.yaml` – die OpenAPI-3.0-Spec der API** (was die Doku-Seite der API zeigt): Pfade, Parameter, Responses, `servers`. Vorlage `uc2-portal/definition.yaml`. (Nebenbei liegt dort `definition.portal.yaml` – eine fast identische Fassung mit zusätzlichem `openIdConnect`-securitySchemes-Block; unklare Redundanz, nicht aufgeräumt.)
+
+### 3. Publizieren (GitOps-Flow)
 
 ```sh
 TOKEN=$(curl -sk -X POST https://localhost:9243/api/portal/v0.9/auth/login \
-  -d "username=<admin>&password=<pass>" | jq -r .token)
+  -d "username=<admin>&password=<pass>" | jq -r .token)   # <pass> aus api-platform.env – nie ins Repo
 curl -sk -X POST https://localhost:9543/api-portal/api/v0.9/apis \
   -H "Authorization: Bearer $TOKEN" \
   -F "metadata=@api.yaml;type=application/yaml" \
   -F "definition=@definition.yaml;type=application/octet-stream"
 ```
 
-Das Portal baut danach die View aus den YAML-Files neu (Rebuild ca. 30–90 s). Im Demo-Aufbau liegen die Dateien unter `~/Documents/choreo-weg-b/api-portal/uc2-portal/` (bewusst ausserhalb des Repos).
+Erwartet: HTTP **201** mit `{name: "…", version: "…", status: "PUBLISHED"}`. Das Portal baut danach die View aus den YAML-Files neu (**30–90 s**).
 
-### 3. Verifiziert am 05.12.2026
+### 4. Verifizieren
 
-- Bundled Sample **reading-list-api v1.0** aus den Portal-Samples publiziert (am 07.12.2026 wieder entfernt)
-- UC2 als **transport-api-v1.0** publiziert (Antwort `201`): `{name: "Swiss Transport API", version: "v1.0", status: "PUBLISHED"}`
-- Portal-API bestätigt beide APIs `PUBLISHED` (`GET /api-portal/api/v0.9/apis`, count 2; am 07.12.2026 wieder auf count 1 zurückgeführt)
-- Das Manifest-Endpunkt `transport.opendata.ch` ist für den Demo-Aufbau auf den internen Router-Pfad gesetzt – ausserhalb dieses Demo-Setups ist das Katalogeintrag, keine öffentliche URL
-- **Hinweis (ehrlich):** die Tile-Anzeige im Browser wurde nicht abschliessend verifiziert; bestätigt ist der API-Status. Das Sample wurde am 07.12.2026 per REST-`DELETE` aus dem Katalog entfernt (count 1, nur noch `transport-api-v1.0`)
-- **Manifest ergänzt (07.12.2026):** die Beschreibung trägt jetzt die Auth-Zeile (RS256 JWT, iss DemoIssuer + Subscription-Key, Partner-Plan 60/min) – metadata-only-`PUT`, HTTP 200
+```sh
+curl -sk -H "Authorization: Bearer $TOKEN" https://localhost:9543/api-portal/api/v0.9/apis
+```
+
+Erwartet: `count` erhöht, Eintrag mit `status: PUBLISHED`. (Optional UI-Check: `https://localhost:9543/api-portal/default/views/default`.)
+
+### 5. Aktualisieren und Entfernen
+
+- **Metadata-only `PUT`** auf dieselbe API – so wurde am 07.12.2026 die Auth-Zeile (RS256 JWT + Subscription-Key, Partner 60/min) in die Beschreibung ergänzt (HTTP 200), ohne die Spec anzufassen.
+- **`DELETE`** per REST auf die API-Ressource – so wurde am 07.12.2026 das mitgelieferte Sample `reading-list-api v1.0` entfernt (Katalog wieder count 1, nur `transport-api-v1.0`).
+
+### 6. Verifiziert und ehrlich offen
+
+- UC2 als **transport-api-v1.0** publiziert am 05.12.2026 (`201`, `PUBLISHED`); Katalog-Stand 07.12.2026: count 1 (Sample entfernt).
+- `definition.yaml` und `api.yaml` liegen nur auf dem Demo-Rechner unter `api-portal/uc2-portal/` – nicht im Repo.
+- **Nicht abschliessend verifiziert:** die Tile-Anzeige im Browser (bestätigt ist der API-Status über die REST-API); ebenso wenig ein End-to-End-Call des Konsumenten über das Portal.
+- UC1 (`open-meteo-api-v1.0`) ist im Gateway deployed, aber **nie im Portal publiziert** – wer sie zeigen will, wiederholt Schritt 2–4 mit Open-Meteo-Dateien.
 
 ## Wichtige Lektionen aus UC1 und UC2
 
