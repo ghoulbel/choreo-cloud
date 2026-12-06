@@ -73,7 +73,8 @@ Policies (in derselben YAML, `policies:`-Block):
 
 - `configs/config.toml`: `format = "json"` für `[router.access_logs]`, `[policy_engine.logging]`, `[controller.logging]`
 - `docker compose --profile logging up -d` → **OpenSearch Dashboards :5601**
-- Index `gateway-logs-2026.12.05`, echte Zugriffszeilen mit `respCd` **401 / 200 / 429**, Komponente `gateway-runtime`
+- Index `gateway-logs-<datum>`, echte Zugriffszeilen mit `respCd` **401 / 200 / 429**, Komponente `gateway-runtime` (05.12.2026 verifiziert)
+- **Problem tracked (06.12.2026):** Fluent Bit ohne Offset-DB → doppelte Re-ingestation des Docker-Backlog bei jedem (Re)Start (~250 Mio. Duplikat-Docs), OOM der OpenSearch (512m → 1g → 2g Heap). Fix: `DB /fluent-bit/state/flb_tail.db`, Volume `fluent-bit-db`, `Ignore_Older 1h`, `trace_output Off`; beide Indizes gelöscht, frischer Bestand ab 06.12.2026.
 
 ### 5. Tracing (verifiziert 05.12.2026)
 
